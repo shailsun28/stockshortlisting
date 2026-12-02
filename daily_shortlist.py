@@ -16,10 +16,10 @@ starttime = datetime.now()
 print ("Please wait script started at ", starttime)
 today = date.today()
 # Subtract one day to get the previous date
-today = today - timedelta(1)
+#today = today - timedelta(1)
 
 #indiceslist = ['allmarket_nonfno', 'fno']
-indiceslist = ['fno']
+indiceslist = ['fno', 'allmarket_nonfno']
 comparevalue = 2
 #indiceslist = ['niftybank']
 getdate = today.strftime("%Y-%b-%d")

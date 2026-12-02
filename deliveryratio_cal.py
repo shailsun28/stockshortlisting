@@ -108,7 +108,7 @@ ta_conn = sqlite3.connect(TA_DB_PATH, timeout=10.0)
 todaydate_df = processed_df[processed_df['Date'] == str(today)]
 todaydate_df.to_sql('sma_vol', ta_conn, if_exists='append', index=False)
 #Below is to get save whole df after calculation delivery ration and volavg.
-#processed_df.to_sql('sma_vol', ta_conn, if_exists='replace', index=False)
+#processed_df.to_sql('sma_vol', ta_conn, if_exists='replace', index=False) 
 ta_conn.close()
 
 # --- Summary ---
