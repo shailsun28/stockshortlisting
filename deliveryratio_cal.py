@@ -19,7 +19,7 @@ TA_DB_PATH = os.path.join(BASE_DIR_db, "deliveryavg.db")
 
 # Define the file containing stock symbols
 #INPUT_FILE = '/Users/shail/Documents/Trading/NiftyStocks/niftyallmarket_symbol'
-INPUT_FILE =  os.path.join(BASE_DIR, "NiftyStocks","niftyallmarket_symbol")
+INPUT_FILE =  os.path.join(BASE_DIR, "NiftyStocks","niftyallmarket")
 print(f'Select file to update db: {INPUT_FILE}')
 
 # Define calculation parameters
@@ -30,7 +30,8 @@ LOOKBACK_LIMIT = 253 # Sufficient to cover the rolling window + 1 day for calcul
 
 # 1. Load all stock symbols from the input file
 with open(INPUT_FILE, "r") as f:
-    stocks = [line.strip() for line in f.readlines() if line.strip()]
+    #stocks = [line.strip() for line in f.readlines() if line.strip()]
+    stocks = [item.strip().replace("&", "%26") for item in f if item.strip()]
 
 # 2. Connect to the main database and load data for all relevant stocks
 # This single query is much faster than looping through symbols with individual queries
@@ -62,7 +63,9 @@ rename_map = {
 full_df.rename(columns=rename_map, inplace=True)
 
 # Pre-process data types once for the entire DataFrame
-full_df['DELIV_QTY'] = full_df['DELIV_QTY'].astype(float)
+# NSE bhavcopy uses ' -' when delivery data is missing; treat it as NaN instead of failing
+for col in ['DELIV_QTY', 'DELIV_PER']:
+    full_df[col] = pd.to_numeric(full_df[col], errors='coerce')
 full_df['Val_CR'] = round(full_df['Val_CR'] / 100, 3)
 # Ensure Date column is a proper datetime object (useful if not already)
 #full_df['Date'] = pd.to_datetime(full_df['Date'])
@@ -106,7 +109,7 @@ ta_conn = sqlite3.connect(TA_DB_PATH, timeout=10.0)
 todaydate_df = processed_df[processed_df['Date'] == str(today)]
 todaydate_df.to_sql('sma_vol', ta_conn, if_exists='append', index=False)
 #Below is to get save whole df after calculation delivery ration and volavg.
-#processed_df.to_sql('sma_vol', ta_conn, if_exists='replace', index=False)
+#processed_df.to_sql('sma_vol', ta_conn, if_exists='replace', index=False) 
 ta_conn.close()
 
 # --- Summary ---
