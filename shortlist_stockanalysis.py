@@ -12,8 +12,7 @@ import os
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 with sqlite3.connect(os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")) as conn:
     conn.execute("CREATE INDEX IF NOT EXISTS idx_fno_date_stock ON fno(Date, Stock);")

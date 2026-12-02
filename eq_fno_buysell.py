@@ -8,8 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tqdm import tqdm
 import os
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 print ('Started the script at ', datetime.now())
 def fetch_stock_data(stock):

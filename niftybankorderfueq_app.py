@@ -11,8 +11,7 @@ from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
 from streamlit_autorefresh import st_autorefresh
 
-BASE_DIR_db = "/home/shail/db"
-BASE_DIR = "/home/shail/stockshortlisting"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 # --- Page config ---
 st.set_page_config(layout="wide")

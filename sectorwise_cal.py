@@ -5,8 +5,7 @@ from datetime import datetime
 import sqlite3
 import os # To ensure the path exists
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 def valuechange(df):
     """

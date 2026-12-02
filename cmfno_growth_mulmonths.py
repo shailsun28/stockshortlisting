@@ -6,7 +6,8 @@ from pandas import json_normalize
 from datetime import datetime
 
 # --- CONFIGURATION ---
-DB_PATH = "/home/shail/db/growth_nse_db.db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
+DB_PATH = os.path.join(BASE_DIR_db, "growth_nse_db.db")
 MAIN_URL = 'https://www.nseindia.com'
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',

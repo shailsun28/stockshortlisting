@@ -10,8 +10,7 @@ warnings.filterwarnings("ignore")
 
 #Shortlisted stock daily at the end of the day after 8 p.m)
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 starttime = datetime.now()
 print ("Please wait script started at ", starttime)

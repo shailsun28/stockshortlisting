@@ -19,7 +19,7 @@ st_autorefresh = st_autorefresh(interval=60000, limit=None, key="refresh")
 # -----------------------------
 # Config
 # -----------------------------
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR_db  # machine-specific paths, see config.py
 TODAY = date.today()
 
 # -----------------------------

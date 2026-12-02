@@ -4,8 +4,7 @@ import pandas as pd
 from datetime import datetime
 import os
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 print ("The task Started at  ", datetime.now())
 db_path =  os.path.join(BASE_DIR_db,"mcap.db")

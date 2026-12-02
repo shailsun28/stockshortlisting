@@ -1,0 +1,5 @@
+# Machine-generated files that differ between the Mac mini and the Azure VM
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+.env

@@ -5,7 +5,7 @@ import os
 
 print("The Task start at ", datetime.now())
 
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR_db  # machine-specific paths, see config.py
 db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 # --- Load all tables into dictionary ---

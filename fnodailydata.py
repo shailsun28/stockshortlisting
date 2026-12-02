@@ -7,7 +7,7 @@ import os
 import re
 #https://www.nseindia.com/api/daily-reports?key=FO
 print ("The Task start at  ", datetime.now())
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR_db  # machine-specific paths, see config.py
 current_date = datetime.now()
 download_date = current_date
 #download_date = current_date - timedelta(1)

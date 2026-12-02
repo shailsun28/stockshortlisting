@@ -7,7 +7,7 @@ import altair as alt
 # --- Page config for full-width layout ---
 st.set_page_config(layout="wide")
 
-BASE_DIR_db = "/home/shail/db"
+BASE_DIR_db = os.environ.get("STOCK_DB_DIR", os.path.join(os.path.expanduser("~"), "db"))  # same rule as ../config.py
 db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 # Connect to SQLite

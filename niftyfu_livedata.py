@@ -7,7 +7,7 @@ from datetime import datetime
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
 
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR_db  # machine-specific paths, see config.py
 
 starttime = datetime.now()
 print("\n****************** Script run started at ...", starttime)

@@ -9,8 +9,7 @@ import sqlite3
 import time
 import os
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 # Getting hourly data from NSE webpage
 def fetch_stock_data(stock):

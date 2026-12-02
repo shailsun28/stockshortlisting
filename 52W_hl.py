@@ -6,8 +6,7 @@ current_date = datetime.now()
 #current_date = current_date - timedelta(1)
  # Format the date as 'ddmmyyyy'
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 formatted_date = current_date.strftime('%d%m%Y')
 url = f'https://nsearchives.nseindia.com/content/CM_52_wk_High_low_{formatted_date}.csv'
@@ -15,7 +14,7 @@ url = f'https://nsearchives.nseindia.com/content/CM_52_wk_High_low_{formatted_da
 # Function to download the file
 def download_file(url):
     #main_url = 'https://www.nseindia.com'
-    main_url = 'https://www.nseindia.com/all-reports'
+    main_url = 'https://www.nseindia.in/all-reports'
         # Define header to mimic a browser request
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '

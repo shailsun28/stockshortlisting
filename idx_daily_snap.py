@@ -8,8 +8,7 @@ import os
 
 starttime = datetime.now()
 print("\2\n"+ " ******************  Script run started  at ...   ", starttime)
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 idx_path =  os.path.join(BASE_DIR_db, "idx_snapshot.db")
 conn = sqlite3.connect(idx_path)

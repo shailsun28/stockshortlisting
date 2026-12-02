@@ -13,8 +13,7 @@ import numpy as np
 
 starttime = datetime.now()
 print ('Started the script at ', datetime.now())
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 def fetch_stock_data(stock: str):
     """

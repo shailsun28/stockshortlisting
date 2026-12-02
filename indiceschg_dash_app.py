@@ -9,7 +9,7 @@ import os
 # -----------------------------
 # Config
 # -----------------------------
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR_db  # machine-specific paths, see config.py
 TODAY = date.today()
 
 # -----------------------------

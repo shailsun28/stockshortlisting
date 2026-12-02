@@ -6,8 +6,7 @@ import os
 import warnings
 import time
 
-BASE_DIR = "/home/shail/stockshortlisting"
-BASE_DIR_db = "/home/shail/db"
+from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 warnings.filterwarnings("ignore")
 
 # Database path

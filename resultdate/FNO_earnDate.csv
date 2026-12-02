@@ -1,223 +1,219 @@
 Stock,Date,Time,Purpose,AnnounceDate
-ACC,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,20-Jan-2025
-APLAPOLLO,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,13-Jan-2025
-AUBANK,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,10-Jan-2025
-AARTIIND,08-Nov-2024,2024-11-08 00:00:00.0,Financial Results,30-Oct-2024
-ABBOTINDIA,,,,
-ADANIENSOL,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,18-Jan-2025
-ADANIENT,29-Oct-2024,2024-10-29 00:00:00.0,Financial Results/Fund Raising,22-Oct-2024
-ADANIGREEN,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,11-Jan-2025
-ADANIPORTS,29-Oct-2024,2024-10-29 00:00:00.0,Financial Results,21-Oct-2024
-ATGL,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,18-Jan-2025
-ABCAPITAL,03-Feb-2025,2025-02-03 00:00:00.0,Financial Results,15-Jan-2025
-ABFRL,15-Jan-2025,2025-01-15 00:00:00.0,Fund Raising,10-Jan-2025
-ALKEM,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results,05-Nov-2024
-AMBUJACEM,29-Jan-2025,2025-01-29 00:00:00.0,Financial Results,20-Jan-2025
-ANGELONE,13-Jan-2025,2025-01-13 00:00:00.0,Financial Results,17-Dec-2024
-APOLLOHOSP,10-Feb-2025,2025-02-10 00:00:00.0,Financial Results/Other business matters,18-Jan-2025
-APOLLOTYRE,13-Nov-2024,2024-11-13 00:00:00.0,Fund Raising,08-Nov-2024
-ASHOKLEY,08-Nov-2024,2024-11-08 00:00:00.0,Dividend,31-Oct-2024
-ASIANPAINT,04-Feb-2025,2025-02-04 00:00:00.0,Financial Results,07-Jan-2025
-ASTRAL,07-Nov-2024,2024-11-07 00:00:00.0,Financial Results/Dividend,30-Oct-2024
-ATUL,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,24-Dec-2024
-AUROPHARMA,06-Feb-2025,2025-02-06 00:00:00.0,Financial Results,17-Jan-2025
-DMART,11-Jan-2025,2025-01-11 00:00:00.0,Financial Results,03-Jan-2025
-AXISBANK,16-Jan-2025,2025-01-16 00:00:00.0,Financial Results,06-Jan-2025
-BSOFT,23-Oct-2024,2024-10-23 00:00:00.0,Financial Results/Dividend,15-Oct-2024
-BSE,06-Feb-2025,2025-02-06 00:00:00.0,Financial Results,17-Jan-2025
-BAJAJ-AUTO,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,31-Dec-2024
-BAJFINANCE,29-Jan-2025,2025-01-29 00:00:00.0,Financial Results,04-Jan-2025
-BAJAJFINSV,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,04-Jan-2025
-BALKRISIND,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results/Dividend,17-Jan-2025
-BANDHANBNK,25-Oct-2024,2024-10-25 00:00:00.0,Financial Results,21-Oct-2024
-BANKBARODA,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,20-Jan-2025
-BANKINDIA,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,16-Jan-2025
-BATAINDIA,10-Feb-2025,2025-02-10 00:00:00.0,Financial Results,09-Jan-2025
-BERGEPAINT,05-Nov-2024,2024-11-05 00:00:00.0,Financial Results,01-Oct-2024
-BEL,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,10-Jan-2025
-BHARATFORG,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,04-Nov-2024
-BHEL,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,10-Jan-2025
-BPCL,22-Jan-2025,2025-01-22 00:00:00.0,Dividend,17-Jan-2025
-BHARTIARTL,28-Oct-2024,2024-10-28 00:00:00.0,Financial Results,15-Oct-2024
-BIOCON,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results/Other business matters,03-Jan-2025
-BOSCHLTD,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results/Other business matters,17-Dec-2024
-BRITANNIA,11-Nov-2024,2024-11-11 00:00:00.0,Financial Results,25-Oct-2024
-CESC,10-Jan-2025,2025-01-10 00:00:00.0,Financial Results/Dividend,30-Dec-2024
-CGPOWER,21-Oct-2024,2024-10-21 00:00:00.0,Fund Raising,18-Oct-2024
-CANFINHOME,18-Jan-2025,2025-01-18 00:00:00.0,Financial Results,07-Jan-2025
-CANBK,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,17-Jan-2025
-CDSL,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results,16-Jan-2025
-CHAMBLFERT,06-Nov-2024,2024-11-06 00:00:00.0,Financial Results/Dividend,29-Oct-2024
-CHOLAFIN,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results,03-Jan-2025
-CIPLA,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,06-Jan-2025
-CUB,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results,20-Jan-2025
-COALINDIA,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results/Dividend,15-Jan-2025
-COFORGE,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results/Dividend,04-Dec-2024
-COLPAL,24-Oct-2024,2024-10-24 00:00:00.0,Financial Results/Dividend,17-Oct-2024
-CAMS,29-Jan-2025,2025-01-29 00:00:00.0,Financial Results/Dividend,23-Dec-2024
-CONCOR,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results/Dividend/Other business matters,08-Jan-2025
-COROMANDEL,24-Oct-2024,2024-10-24 00:00:00.0,Financial Results,17-Oct-2024
-CROMPTON,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,31-Oct-2024
-CUMMINSIND,05-Feb-2025,2025-02-05 00:00:00.0,Financial Results/Dividend,09-Jan-2025
-CYIENT,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,31-Dec-2024
-DLF,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,16-Jan-2025
-DABUR,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,20-Dec-2024
-DALBHARAT,21-Jan-2025,2025-01-21 00:00:00.0,Financial Results/Other business matters,14-Jan-2025
-DEEPAKNTR,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results,25-Oct-2024
-DELHIVERY,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,07-Nov-2024
-DIVISLAB,09-Nov-2024,2024-11-09 00:00:00.0,Financial Results,29-Oct-2024
-DIXON,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,13-Jan-2025
-LALPATHLAB,23-Oct-2024,2024-10-23 00:00:00.0,Financial Results/Dividend/Other business matters,16-Oct-2024
-DRREDDY,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,23-Dec-2024
-EICHERMOT,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results,06-Nov-2024
-ESCORTS,10-Feb-2025,2025-02-10 00:00:00.0,Financial Results,15-Jan-2025
-EXIDEIND,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,26-Nov-2024
-NYKAA,12-Nov-2024,2024-11-12 00:00:00.0,Financial Results,04-Nov-2024
-GAIL,05-Nov-2024,2024-11-05 00:00:00.0,Financial Results/Other business matters,29-Oct-2024
-GMRAIRPORT,13-Aug-2024,2024-08-13 00:00:00.0,Financial Results/Fund Raising,08-Aug-2024
-GLENMARK,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,30-Oct-2024
-GODREJCP,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results/Dividend,08-Jan-2025
-GODREJPROP,04-Feb-2025,2025-02-04 00:00:00.0,Financial Results,20-Jan-2025
-GRANULES,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,08-Jan-2025
-GRASIM,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,11-Oct-2024
-GUJGASLTD,06-Nov-2024,2024-11-06 00:00:00.0,Financial Results,07-Oct-2024
-GNFC,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results,07-Nov-2024
-HCLTECH,13-Jan-2025,2025-01-13 00:00:00.0,Financial Results/Dividend,17-Dec-2024
-HDFCAMC,14-Jan-2025,2025-01-14 00:00:00.0,Financial Results,26-Dec-2024
-HDFCBANK,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results,16-Dec-2024
-HDFCLIFE,15-Jan-2025,2025-01-15 00:00:00.0,Financial Results,31-Dec-2024
-HFCL,21-Oct-2024,2024-10-21 00:00:00.0,Financial Results,11-Oct-2024
-HAVELLS,16-Jan-2025,2025-01-16 00:00:00.0,Financial Results/Dividend,08-Jan-2025
-HEROMOTOCO,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,02-Nov-2024
-HINDALCO,13-Feb-2025,2025-02-13 00:00:00.0,Financial Results,24-Dec-2024
-HAL,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results,24-Oct-2024
-HINDCOPPER,11-Nov-2024,2024-11-11 00:00:00.0,Financial Results,30-Oct-2024
-HINDPETRO,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,06-Jan-2025
-HINDUNILVR,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results,09-Jan-2025
-HUDCO,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results,03-Jan-2025
-ICICIBANK,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results,24-Dec-2024
-ICICIGI,17-Jan-2025,2025-01-17 00:00:00.0,Financial Results,24-Dec-2024
-ICICIPRULI,21-Jan-2025,2025-01-21 00:00:00.0,Financial Results,26-Dec-2024
-IDFCFIRSTB,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results,27-Dec-2024
-IPCALAB,14-Nov-2024,2024-11-14 00:00:00.0,Financial Results/Dividend,24-Oct-2024
-IRB,30-Oct-2024,2024-10-30 00:00:00.0,Financial Results/Dividend,24-Oct-2024
-ITC,24-Oct-2024,2024-10-24 00:00:00.0,Financial Results,08-Oct-2024
-INDIAMART,21-Jan-2025,2025-01-21 00:00:00.0,Financial Results,13-Jan-2025
-INDIANB,28-Oct-2024,2024-10-28 00:00:00.0,Financial Results,19-Oct-2024
-IEX,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results/Dividend,15-Jan-2025
-IOC,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,01-Jan-2025
-IRCTC,04-Nov-2024,2024-11-04 00:00:00.0,Financial Results/Dividend,17-Oct-2024
-IRFC,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,13-Jan-2025
-IGL,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,20-Jan-2025
-INDUSTOWER,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,08-Jan-2025
-INDUSINDBK,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results,20-Jan-2025
-NAUKRI,05-Feb-2025,2025-02-05 00:00:00.0,Financial Results,16-Jan-2025
-INFY,16-Jan-2025,2025-01-16 00:00:00.0,Financial Results,13-Dec-2024
-INDIGO,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,16-Jan-2025
-JKCEMENT,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results/Other business matters,26-Dec-2024
-JSWENERGY,24-Oct-2024,2024-10-24 00:00:00.0,Financial Results,18-Oct-2024
-JSWSTEEL,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,23-Dec-2024
-JSL,17-Oct-2024,2024-10-17 00:00:00.0,Financial Results,10-Oct-2024
-JINDALSTEL,06-Nov-2024,2024-11-06 00:00:00.0,Financial Results,25-Oct-2024
-JIOFIN,17-Jan-2025,2025-01-17 00:00:00.0,Financial Results,10-Jan-2025
-JUBLFOOD,11-Nov-2024,2024-11-11 00:00:00.0,Financial Results,28-Oct-2024
-KEI,21-Jan-2025,2025-01-21 00:00:00.0,Dividend,03-Jan-2025
-KPITTECH,29-Jan-2025,2025-01-29 00:00:00.0,Financial Results,24-Dec-2024
-KALYANKJIL,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,14-Jan-2025
-KOTAKBANK,18-Jan-2025,2025-01-18 00:00:00.0,Financial Results/Fund Raising,08-Jan-2025
-LTF,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,06-Jan-2025
-LTTS,15-Jan-2025,2025-01-15 00:00:00.0,Financial Results,31-Dec-2024
-LICHSGFIN,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results,20-Jan-2025
-LTIM,16-Jan-2025,2025-01-16 00:00:00.0,Financial Results,06-Jan-2025
-LT,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,16-Jan-2025
-LAURUSLABS,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results,06-Jan-2025
-LICI,07-Feb-2025,2025-02-07 00:00:00.0,Financial Results,20-Jan-2025
-LUPIN,07-Nov-2024,2024-11-07 00:00:00.0,Financial Results/Other business matters,22-Oct-2024
-MRF,08-Nov-2024,2024-11-08 00:00:00.0,Financial Results/Dividend,23-Oct-2024
-LODHA,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results,20-Jan-2025
-MGL,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results/Dividend,20-Jan-2025
-M%26MFIN,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,23-Dec-2024
-M%26M,07-Nov-2024,2024-11-07 00:00:00.0,Financial Results/Other business matters,28-Oct-2024
-MANAPPURAM,05-Nov-2024,2024-11-05 00:00:00.0,Financial Results/Dividend/Other business matters,17-Oct-2024
-MARICO,31-Jan-2025,2025-01-31 00:00:00.0,Dividend,16-Jan-2025
-MARUTI,29-Jan-2025,2025-01-29 00:00:00.0,Financial Results,13-Jan-2025
-MFSL,04-Feb-2025,2025-02-04 00:00:00.0,Financial Results,26-Dec-2024
-MAXHEALTH,05-Nov-2024,2024-11-05 00:00:00.0,Financial Results,30-Oct-2024
-METROPOLIS,09-Dec-2024,2024-12-09 00:00:00.0,Fund Raising,04-Dec-2024
-MPHASIS,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,23-Dec-2024
+360ONE,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and second interim dividend for FY 2026-27",07-Oct-2026
+ABB,13-Nov-2026,2026-11-13 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",10-Sep-2026
+ABCAPITAL,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+ACUTAAS,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Oct-2026
+ADANIENSOL,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the Unaudited financial results for the period ended September 30, 2026",05-Oct-2026
+ADANIENT,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+ADANIGREEN,21-Oct-2026,2026-10-21 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",10-Oct-2026
+ADANIPORTS,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",05-Oct-2026
+ADANIPOWER,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",28-Sep-2026
+ALKEM,12-Nov-2026,2026-11-12 00:00:00,"to consider and approve the Standalone and Consolidated Unaudited Financial Results of the Company for the quarter and half year ended 30th September, 2026.",04-Nov-2026
+AMBER,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",07-Nov-2026
+AMBUJACEM,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for Quarter and Half Year ended September 30, 2026",08-Oct-2026
+ANANDRATHI,09-Oct-2026,2026-10-09 00:00:00,"i. Consider, approve and take on record the Unaudited standalone and consolidated financial results of the Company for the Second quarter and Half year ended 30th September, 2026 after these results are reviewed by the Audit Committee of the Board.ii. Consider declaration of interim dividend on equity shares of the Company for the Financial Year 2026-27, if any.iii. Any Other matter with permission of the chair.",30-Sep-2026
+ANGELONE,15-Oct-2026,2026-10-15 00:00:00,"Intimation of Board Meeting for Declaration of Interim Dividend and Record date pursuant to Regulation 29 and 42 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (""Listing Regulations"").",06-Oct-2026
+APARINDS,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+APLAPOLLO,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",17-Oct-2026
+APOLLOHOSP,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",12-Oct-2026
+ASHOKLEY,14-Nov-2026,2026-11-14 00:00:00,"To consider and approve the Unaudited Financial results of the Company for the period ended September 30, 2026",03-Nov-2026
+ASIANPAINT,29-Oct-2026,2026-10-29 00:00:00,"This is to inform you that a meeting of the Board of Directors of the Company will be held on Thursday, 29th October 2026, inter alia, to consider the following:1.Approval of audited standalone financial results of the Company for the quarter and half-year ended 30th September 2026; 2.Approval of unaudited consolidated financial results of the Company for the quarter and half-year ended 30th September 2026; and 3.Declaration of interim dividend, if any, for the financial year ending 31st March 2027. It is further informed that the record date for payment of interim dividend, if declared, will be Wednesday, 4th November 2026.",06-Oct-2026
+ASTRAL,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the Unaudited Financial Results for the period ended September 30, 2026 and dividend, if any",29-Oct-2026
+ATHERENERG,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",16-Oct-2026
+AUBANK,24-Oct-2026,2026-10-24 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+AUROPHARMA,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",26-Oct-2026
+AXISBANK,17-Oct-2026,2026-10-17 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",17-Sep-2026
+BAJAJ-AUTO,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+BAJAJFINSV,03-Nov-2026,2026-11-03 00:00:00,To consider and approve the unaudited standalone and consolidated financial results for the quarter and half year ended 30 September 2026.,05-Oct-2026
+BAJFINANCE,10-Nov-2026,2026-11-10 00:00:00,"We wish to inform you that a meeting of the PI 2026- Special Committee of the Board of Directors of the Company is scheduled to be held on Tuesday, 10 November 2026",05-Nov-2026
+BANDHANBNK,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the Unaudited Financial Results of the Bank, for the Quarter and Half-Year ended September 30, 2026.",15-Oct-2026
+BANKBARODA,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+BANKINDIA,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",16-Oct-2026
+BDL,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",04-Nov-2026
+BEL,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",16-Oct-2026
+BHARATFORG,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",27-Oct-2026
+BHARTIARTL,05-Nov-2026,2026-11-05 00:00:00,"Intimation of Board Meeting for Audited Financial Results (Standalone & Consolidated) for the Second Quarter (Q2) and Six Months ended September 30, 2026.",26-Oct-2026
+BHEL,14-Oct-2026,2026-10-14 00:00:00,"Board Meeting for Unaudited Financial Results for & upto the quarter ended30th September, 2026 and Closure of Trading Window thereof",29-Sep-2026
+BIOCON,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",26-Oct-2026
+BLUESTARCO,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",28-Sep-2026
+BOSCHLTD,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",28-Sep-2026
+BPCL,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+BRITANNIA,05-Nov-2026,2026-11-05 00:00:00,To consider and approve the Unaudited Consolidated and Standalone financial results for the quarter and half year ended 30 September 2026,23-Oct-2026
+BSE,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+CAMS,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the unaudited financial results for the period ended September 30, 2026 and dividend",25-Sep-2026
+CANBK,14-Oct-2026,2026-10-14 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",09-Oct-2026
+CDSL,31-Oct-2026,2026-10-31 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+CGPOWER,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the half year and quarter ended September 30, 2026.",14-Oct-2026
+CHOLAFIN,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the audited financial statements for the quarter and half-year ended September 30, 2026",08-Oct-2026
+CIPLA,27-Oct-2026,2026-10-27 00:00:00,"Cipla limited has informed the Exchange about Board Meeting to be held on 27th October, 2026 to inter-alia consider and approve the Unaudited Financial results of the Company for the quarter and half-year ended 30th September, 2026.",28-Sep-2026
+COALINDIA,29-Oct-2026,2026-10-29 00:00:00,"Notice of Board meeting for consideration of Unaudited Financial Results for the 2nd quarter and half year ended 30th Sep  2026, and declaration of 2nd Interim Dividend, FY 26-27, if any.",22-Oct-2026
+COCHINSHIP,10-Nov-2026,2026-11-10 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",04-Nov-2026
+COFORGE,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",09-Sep-2026
+COLPAL,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",12-Oct-2026
+CONCOR,02-Nov-2026,2026-11-02 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026, dividend and other business matters",23-Oct-2026
+COROMANDEL,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",03-Nov-2026
+CROMPTON,16-Oct-2026,2026-10-16 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+CUB,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the Un-Audited Standalone financial results for the period ended September 30, 2026",09-Oct-2026
+CUMMINSIND,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the quarter and half year ending September 30, 2026",28-Sep-2026
+DABUR,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the unaudited financial results for the quarter and half year ending on September 30, 2026 and Interim dividend for the Financial Year 2026-27",22-Sep-2026
+DATAPATTNS,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",30-Oct-2026
+DELHIVERY,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the Unaudited Financial Results for the quarter and half year ended September 30, 2026",22-Oct-2026
+DIVISLAB,07-Nov-2026,2026-11-07 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Oct-2026
+DIXON,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results (standalone and consolidated) for the period ended September 30, 2026",23-Oct-2026
+DLF,16-Oct-2026,2026-10-16 00:00:00,Board Meeting Intimation for approval of Un-Audited Financial Results (Standalone and Consolidated) for the quarter and half-year ended 30th September 2026,10-Oct-2026
+DMART,10-Oct-2026,2026-10-10 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",01-Oct-2026
+DRREDDY,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Sep-2026
+EICHERMOT,13-Nov-2026,2026-11-13 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Nov-2026
+ENRIN,25-Nov-2026,2026-11-25 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend, if any.",19-Nov-2026
+ETERNAL,21-Oct-2026,2026-10-21 00:00:00,"Eternal Limited has informed the exchange that the meeting of the Board of Directors of the Company is scheduled on October 21, 2026, inter-alia, to consider and approve un-audited financial results  for the quarter and half year ended September 30, 2026.",13-Oct-2026
+FEDERALBNK,16-Oct-2026,2026-10-16 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+FORCEMOT,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+FORTIS,07-Dec-2026,2026-12-07 00:00:00,To consider and approve the Proposal(s) for raising of funds and Issuance of Postal Ballot Notice.,02-Dec-2026
+GAIL,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",15-Oct-2026
+GLENMARK,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",23-Oct-2026
+GMRAIRPORT,28-Oct-2026,2026-10-28 00:00:00,"Board Meeting Intimation for consideration and approval of the Un-audited Financial Results of the Company (Standalone and Consolidated) for the quarter and half year ended September 30, 2026",25-Oct-2026
+GODFRYPHLP,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the Unaudited Standalone and Consolidated financial results for the quarter and half year ended September 30, 2026 and consider declaration of interim dividend.",29-Oct-2026
+GODREJCP,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",06-Oct-2026
+GODREJPROP,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the unaudited financial results for the quarter and half year ended September 30, 2026.",05-Oct-2026
+GRASIM,13-Nov-2026,2026-11-13 00:00:00,Board Meeting Intimation for considering and approving the Unaudited Financial Results of the Company for the quarter and half year ended 30th September 2026,30-Oct-2026
+GVT&D,,,,
+HAL,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",27-Oct-2026
+HAVELLS,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",08-Oct-2026
+HCLTECH,12-Oct-2026,2026-10-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",17-Sep-2026
+HDFCAMC,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Sep-2026
+HDFCBANK,17-Oct-2026,2026-10-17 00:00:00,"To consider and approve the unaudited standalone and consolidated financial results of the Bank for the quarter/half-year ending September 30, 2026",22-Sep-2026
+HDFCLIFE,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and Fund Raising",30-Sep-2026
+HEROMOTOCO,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the unaudited standalone and consolidated financial results for the quarter and half year ended September 30, 2026.",12-Oct-2026
+HINDALCO,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the Unaudited Standalone and Consolidated financial results of the Company for the quarter ending September 30, 2026",25-Sep-2026
+HINDPETRO,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+HINDUNILVR,28-Oct-2026,2026-10-28 00:00:00,"Board Meeting Intimation for Consideration of Unaudited Standalone and Consolidated Financial Results for quarter and half year ended 30th September, 2026 and payment of Interim Dividend (if any)",07-Oct-2026
+HINDZINC,19-Oct-2026,2026-10-19 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+HYUNDAI,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+ICICIBANK,17-Oct-2026,2026-10-17 00:00:00,"To inter alia consider and approve the unaudited financial results (standalone and consolidated) for the quarter and six months ending September 30, 2026.",22-Sep-2026
+ICICIGI,14-Oct-2026,2026-10-14 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and declaration of interim dividend, if any",28-Sep-2026
+ICICILIFE,13-Oct-2026,2026-10-13 00:00:00,"To consider and approve the unaudited standalone financial statements and financial results of the Company for the quarter and half year ended September 30, 2026.",24-Sep-2026
+IDEA,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the unaudited financial results for the second quarter and half year ended September 30, 2026",03-Nov-2026
+IDFCFIRSTB,04-Dec-2026,2026-12-04 00:00:00,To consider Fund Raising by way of issue of eligible securities of the Bank.,01-Dec-2026
+INDHOTEL,21-Oct-2026,2026-10-21 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+INDIANB,27-Nov-2026,2026-11-27 00:00:00,Prior Intimation of Meeting of Committee of Directors (Capital Raising) -Updates on Capital Raising Plan of the Bank,23-Nov-2026
+INDIGO,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Oct-2026
+INDUSINDBK,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the Unaudited Standalone and Consolidated Financial Results for the quarter and half-year ending September 30, 2026",30-Sep-2026
+INDUSTOWER,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the Audited Financial Results (Standalone & Consolidated) for the second quarter (Q2) and half year ended on September 30, 2026.",05-Oct-2026
+INFY,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",15-Sep-2026
+INOXWIND,13-Nov-2026,2026-11-13 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Nov-2026
+IOC,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+IRFC,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",07-Oct-2026
+ITC,02-Nov-2026,2026-11-02 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",16-Oct-2026
+JINDALSTEL,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+JIOFIN,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the unaudited financial results for the quarter and half year ended September 30, 2026",08-Oct-2026
+JSWENERGY,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and Fund Raising",22-Oct-2026
+JSWSTEEL,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",28-Sep-2026
+JUBLFOOD,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",26-Oct-2026
+KALYANKJIL,10-Nov-2026,2026-11-10 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Oct-2026
+KARURVYSYA,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Sep-2026
+KAYNES,14-Nov-2026,2026-11-14 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",09-Nov-2026
+KEI,21-Oct-2026,2026-10-21 00:00:00,"To consider and approve the Un-Audited Standalone and Consolidated Financial Results for the quarter and half year ended on 30th September, 2026",14-Oct-2026
+KFINTECH,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the standalone and consolidated unaudited financial results of the Company for the quarter and half year ending September 30, 2026.",25-Sep-2026
+KOTAKBANK,24-Oct-2026,2026-10-24 00:00:00,"To consider and approve the Standalone and Consolidated Unaudited Financial Results for the quarter and half year ended September 30, 2026",08-Oct-2026
+KPITTECH,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the Un-audited financial results of the Company along with the LimitedReview Report for the quarter and half year ended September 30, 2026.",15-Oct-2026
+LAURUSLABS,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",13-Oct-2026
+LICHSGFIN,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+LICI,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",14-Oct-2026
+LODHA,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the unaudited financial results for the quarter and half year ended September 30, 2026",26-Oct-2026
+LT,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+LTF,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",01-Oct-2026
+LTM,16-Oct-2026,2026-10-16 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and interim dividend, if any.",08-Oct-2026
+LUPIN,03-Nov-2026,2026-11-03 00:00:00,"To consider and approve the Unaudited Standalone and Consolidated Financial Results of the Company for the quarter and half year ended September 30, 2026.",19-Oct-2026
+M&M,,,,
+MAHABANK,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+MANAPPURAM,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026, dividend and other business matters",05-Nov-2026
+MANKIND,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",08-Oct-2026
+MARICO,02-Nov-2026,2026-11-02 00:00:00,"Pursuant to Regulation 29 of the SEBI (Listing Obligations and Disclosure Requirements)               Regulations, 2015, we hereby inform you that a meeting of the Board of Directors of the Company is scheduled to be held on Monday, November 2, 2026, to inter-alia, consider and approve the un-audited standalone & consolidated financial results of the Company for the quarter and half year ended September 30, 2026, along with the Limited Review Report of the Auditors thereon.",09-Oct-2026
+MARUTI,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",08-Oct-2026
+MAXHEALTH,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",23-Oct-2026
+MAZDOCK,27-Oct-2026,2026-10-27 00:00:00,To consider and approve the Unaudited Financial Results (Standalone & Consolidated) for thequarter and period ended on 30 September 2026 and to consider declaration of Interim Dividend for FY 2026-27.,22-Oct-2026
 MCX,,,,
-MUTHOOTFIN,12-Feb-2025,2025-02-12 00:00:00.0,Financial Results/Fund Raising,20-Jan-2025
-NCC,07-Nov-2024,2024-11-07 00:00:00.0,Financial Results,28-Oct-2024
-NHPC,12-Dec-2024,2024-12-12 00:00:00.0,Fund Raising,09-Dec-2024
-NMDC,11-Nov-2024,2024-11-11 00:00:00.0,Bonus,05-Nov-2024
-NTPC,24-Oct-2024,2024-10-24 00:00:00.0,Financial Results/Dividend,19-Oct-2024
-NATIONALUM,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results/Dividend,10-Nov-2024
-NAVINFLUOR,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results,23-Dec-2024
-NESTLEIND,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results,20-Dec-2024
-OBEROIRLTY,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results/Dividend,13-Jan-2025
-ONGC,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results/Dividend,13-Jan-2025
-OIL,05-Nov-2024,2024-11-05 00:00:00.0,Financial Results,21-Oct-2024
-PAYTM,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,08-Jan-2025
-OFSS,15-Jan-2025,2025-01-15 00:00:00.0,Financial Results,07-Jan-2025
-POLICYBZR,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results/Other business matters,17-Jan-2025
-PIIND,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results,29-Oct-2024
-PVRINOX,15-Oct-2024,2024-10-15 00:00:00.0,Financial Results/Other business matters,09-Oct-2024
-PAGEIND,05-Feb-2025,2025-02-05 00:00:00.0,Financial Results/Dividend,08-Jan-2025
-PERSISTENT,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results/Dividend/Other business matters,08-Jan-2025
-PETRONET,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,08-Jan-2025
-PIDILITIND,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results,02-Jan-2025
-PEL,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,17-Jan-2025
-POLYCAB,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results,27-Dec-2024
-POONAWALLA,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results,27-Dec-2024
-PFC,08-Nov-2024,2024-11-08 00:00:00.0,Financial Results/Dividend,05-Nov-2024
-POWERGRID,18-Dec-2024,2024-12-18 00:00:00.0,Fund Raising,13-Dec-2024
-PRESTIGE,29-Oct-2024,2024-10-29 00:00:00.0,Financial Results,22-Oct-2024
-PNB,28-Oct-2024,2024-10-28 00:00:00.0,Financial Results,23-Oct-2024
-RBLBANK,18-Jan-2025,2025-01-18 00:00:00.0,Financial Results,09-Jan-2025
-RECLTD,26-Oct-2024,2024-10-26 00:00:00.0,Financial Results/Dividend,23-Oct-2024
-RELIANCE,16-Jan-2025,2025-01-16 00:00:00.0,Financial Results,09-Jan-2025
-SBICARD,29-Oct-2024,2024-10-29 00:00:00.0,Financial Results,23-Oct-2024
-SBILIFE,17-Jan-2025,2025-01-17 00:00:00.0,Financial Results,06-Jan-2025
-SHREECEM,30-Jan-2025,2025-01-30 00:00:00.0,Financial Results/Dividend,26-Dec-2024
-SJVN,07-Nov-2024,2024-11-07 00:00:00.0,Financial Results,23-Oct-2024
-SRF,22-Oct-2024,2024-10-22 00:00:00.0,Financial Results,15-Oct-2024
-MOTHERSON,12-Nov-2024,2024-11-12 00:00:00.0,Financial Results,14-Oct-2024
-SHRIRAMFIN,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results/Dividend/Fund Raising/Other business matters,17-Jan-2025
-SIEMENS,26-Nov-2024,2024-11-26 00:00:00.0,Financial Results/Dividend,21-Nov-2024
-SONACOMS,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results/Dividend,09-Jan-2025
-SBIN,06-Feb-2025,2025-02-06 00:00:00.0,Financial Results,16-Jan-2025
-SAIL,07-Nov-2024,2024-11-07 00:00:00.0,Financial Results,02-Nov-2024
-SUNPHARMA,31-Jan-2025,2025-01-31 00:00:00.0,Financial Results/Dividend,16-Jan-2025
-SUNTV,13-Nov-2024,2024-11-13 00:00:00.0,Financial Results/Dividend,07-Nov-2024
-SUPREMEIND,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,09-Jan-2025
-SYNGENE,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,13-Jan-2025
-TATACONSUM,18-Oct-2024,2024-10-18 00:00:00.0,Financial Results/Other business matters,11-Oct-2024
-TVSMOTOR,28-Jan-2025,2025-01-28 00:00:00.0,Financial Results,03-Jan-2025
-TATACHEM,17-Oct-2024,2024-10-17 00:00:00.0,Financial Results,10-Oct-2024
-TATACOMM,22-Jan-2025,2025-01-22 00:00:00.0,Financial Results,09-Jan-2025
-TCS,09-Jan-2025,2025-01-09 00:00:00.0,Financial Results/Dividend,31-Dec-2024
-TATAELXSI,09-Jan-2025,2025-01-09 00:00:00.0,Financial Results,30-Dec-2024
-TATAMOTORS,29-Jan-2025,2025-01-29 00:00:00.0,Financial Results,06-Jan-2025
-TATAPOWER,04-Feb-2025,2025-02-04 00:00:00.0,Financial Results/Other business matters,13-Jan-2025
-TATASTEEL,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results/Other business matters,17-Jan-2025
-TECHM,17-Jan-2025,2025-01-17 00:00:00.0,Financial Results/Other business matters,31-Dec-2024
-FEDERALBNK,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,20-Jan-2025
-INDHOTEL,17-Jan-2025,2025-01-17 00:00:00.0,Financial Results,10-Jan-2025
-RAMCOCEM,06-Feb-2025,2025-02-06 00:00:00.0,Financial Results,20-Jan-2025
-TITAN,04-Feb-2025,2025-02-04 00:00:00.0,Financial Results,15-Jan-2025
-TORNTPHARM,24-Jan-2025,2025-01-24 00:00:00.0,Financial Results/Dividend/Other business matters,13-Jan-2025
-TRENT,06-Feb-2025,2025-02-06 00:00:00.0,Financial Results/Other business matters,16-Jan-2025
-TIINDIA,03-Feb-2025,2025-02-03 00:00:00.0,Financial Results/Dividend,20-Jan-2025
-UPL,20-Nov-2024,2024-11-20 00:00:00.0,Other business matters,14-Nov-2024
-ULTRACEMCO,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,07-Jan-2025
-UNIONBANK,27-Jan-2025,2025-01-27 00:00:00.0,Financial Results,18-Jan-2025
-UBL,13-Feb-2025,2025-02-13 00:00:00.0,Financial Results,13-Jan-2025
-UNITDSPR,23-Jan-2025,2025-01-23 00:00:00.0,Financial Results,10-Jan-2025
-VBL,22-Oct-2024,2024-10-22 00:00:00.0,Financial Results,16-Oct-2024
-VEDL,16-Dec-2024,2024-12-16 00:00:00.0,Dividend,11-Dec-2024
-IDEA,09-Dec-2024,2024-12-09 00:00:00.0,Fund Raising,04-Dec-2024
-VOLTAS,29-Oct-2024,2024-10-29 00:00:00.0,Financial Results/Other business matters,22-Oct-2024
-WIPRO,17-Jan-2025,2025-01-17 00:00:00.0,Financial Results/Dividend,06-Jan-2025
-YESBANK,25-Jan-2025,2025-01-25 00:00:00.0,Financial Results,07-Jan-2025
-ZOMATO,20-Jan-2025,2025-01-20 00:00:00.0,Financial Results,15-Jan-2025
-ZYDUSLIFE,12-Nov-2024,2024-11-12 00:00:00.0,Financial Results,30-Oct-2024
+MFSL,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",25-Sep-2026
+MOTHERSON,05-Nov-2026,2026-11-05 00:00:00,"Samvardhana Motherson International Limited has informed the Stock Exchange regarding intimation of Board meeting scheduled to be held on 5th November 2026, inter-alia, to consider and approve the unaudited standalone and consolidated financial results of the Company for the second quarter and half year ended September 30, 2026.",22-Oct-2026
+MOTILALOFS,29-Oct-2026,2026-10-29 00:00:00,"Motilal Oswal Financial Services Ltd has informed  that the meeting of the Board of Directors of the Company is scheduled on 29/10/2026 ,inter alia, to consider and approve Unaudited Financial Results (Standalone & Consolidated) of the Company for the quarter & half year ended September 30, 2026 and  Issuance of Non-Convertible Debentures by way of Public Issue/Private Placement in one or more tranches",22-Oct-2026
+MPHASIS,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Sep-2026
+MUTHOOTFIN,31-Oct-2026,2026-10-31 00:00:00,"To consider and approve the unaudited financial results for the period ended September 30, 2026",27-Oct-2026
+NAM-INDIA,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",15-Oct-2026
+NATIONALUM,02-Nov-2026,2026-11-02 00:00:00,To consider and approve the Unaudited (Standalone & Consolidated) Financial Results for the quarter and half year ended 30.09.2026 and Interim Dividend for FY 2026-27.,22-Oct-2026
+NAUKRI,28-Oct-2026,2026-10-28 00:00:00,To consider dividend,22-Oct-2026
+NAVINFLUOR,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",24-Sep-2026
+NBCC,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",23-Oct-2026
+NESTLEIND,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the unaudited financial results (standalone and consolidated) for the second quarter and half year ending September 30, 2026",25-Sep-2026
+NHPC,04-Nov-2026,2026-11-04 00:00:00,"To consider the unaudited Financial Results (Standalone and Consolidated) of the Company for the quarter and half year ended on 30th September, 2026.",16-Oct-2026
+NMDC,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",05-Nov-2026
+NTPC,31-Oct-2026,2026-10-31 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",23-Oct-2026
+NYKAA,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",26-Oct-2026
+OBEROIRLTY,16-Oct-2026,2026-10-16 00:00:00,"To consider and approve the unaudited financial results for the period ended September 30, 2026 and 2nd interim dividend",09-Oct-2026
+OFSS,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",15-Oct-2026
+OIL,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",27-Oct-2026
+ONGC,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",23-Oct-2026
+PAGEIND,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",30-Oct-2026
+PATANJALI,26-Nov-2026,2026-11-26 00:00:00,"To consider, approve and declare 2nd Interim Dividend for the financial year 2026-27 to the shareholders of the Company.",20-Nov-2026
+PAYTM,26-Oct-2026,2026-10-26 00:00:00,"Disclosure under Regulation 29 and 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 regarding Intimation of Board Meeting and Earnings Call",14-Oct-2026
+PERSISTENT,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",07-Oct-2026
+PETRONET,02-Nov-2026,2026-11-02 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026.Pursuant to Regulation 29(2) of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, this is to inform that the Meeting of the Board of Directors of the Company will be held on Monday, 2nd November 2026, inter-alia, to consider and approve unaudited financial results of the Company for the quarter and half-year ended 30th September 2026.Pursuant to Code for Prevention of Insider Trading in the Securities of Petronet LNG Limited (PLL's Code) as well as Circular issued by the Stock Exchanges dated 2nd April, 2019, it was informed to the Stock Exchanges where the shares of the Company are listed vide letter dated 19th June 2026 that the Trading Window for dealing in securities of PLL would be closed, for all 'Insiders' as per PLL's Code, from 1st October 2026 till 48 hours after the financial results for the quarter and half-year ended 30th September 2026 would become generally available to Public.In view of the above, the Trading Window for trading in PLL's securities which was closed from 1st October 2026 shall remain closed till 4th November 2026 (both days inclusive). All Insiders are advised not to deal with the securities of PLL during this period.",14-Oct-2026
+PFC,04-Nov-2026,2026-11-04 00:00:00,"Intimation of Board Meeting pursuant to SEBI (Listing Obligations and Disclosure Requirements) Regulation, 2015",30-Oct-2026
+PGEL,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",20-Oct-2026
+PHOENIXLTD,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",23-Oct-2026
+PIDILITIND,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the unaudited financial results for the second quarter ended September 30, 2026",09-Oct-2026
+PIIND,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",27-Oct-2026
+PNB,16-Oct-2026,2026-10-16 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+PNBHOUSING,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",16-Oct-2026
+POLICYBZR,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",27-Oct-2026
+POLYCAB,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+POWERGRID,30-Nov-2026,2026-11-30 00:00:00,To consider Fund Raising,25-Nov-2026
+POWERINDIA,12-Nov-2026,2026-11-12 00:00:00,"To consider and approve the financial results for the secondquarter and half year ended September 30, 2026.",02-Nov-2026
+PREMIERENE,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",27-Oct-2026
+PRESTIGE,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",28-Oct-2026
+RADICO,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+RBLBANK,12-Oct-2026,2026-10-12 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",05-Oct-2026
+RECLTD,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and 2nd Interim Dividend for the financial year 2026-27, if any.",21-Oct-2026
+RELIANCE,30-Oct-2026,2026-10-30 00:00:00,"The meeting of the Board of Directors of the Company is scheduled on October 30, 2026, inter alia, to consider and approve: a) the standalone and consolidated unaudited financial results of the Company for the quarter and half year ended September 30, 2026; andb) raising of funds by way of issuance of listed, secured / unsecured, redeemable non-convertible debentures on private placement basis, in one or more tranches.",27-Oct-2026
+RVNL,13-Nov-2026,2026-11-13 00:00:00,"To consider and approve the Unaudited Financial Results (Standalone & Consolidated) of the Company for the quarter and half year ended 30th September, 2026",04-Nov-2026
+SAGILITY,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and interim dividend, if any, for FY2026-27",14-Oct-2026
+SAIL,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+SBICARD,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",19-Oct-2026
+SBILIFE,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",15-Oct-2026
+SBIN,03-Nov-2026,2026-11-03 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",26-Oct-2026
+SHREECEM,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",17-Sep-2026
+SHRIRAMFIN,23-Oct-2026,2026-10-23 00:00:00,"To consider and approve:1. Unaudited Standalone and Consolidated Financial Results for the second quarter and half-year ended September 30, 2026.2. Declaration of interim dividend for the Financial Year 2026-27, if any. 3. Periodical resource mobilisation plan for issuance of debt securities viz. redeemable non-convertible debentures ( NCDs )/ subordinated debentures, bonds/ notes on private placement basis and/or public issue in tranches or any other methods of borrowing in onshore/offshore market for the purpose of business of the Company. 4. Notice of Postal Ballot for seeking shareholders  approval for raising of funds by way of issue of redeemable non-convertible debt securities on private placement basis for purpose of business of the Company.",16-Oct-2026
+SIEMENS,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",02-Nov-2026
+SOLARINDS,03-Nov-2026,2026-11-03 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",28-Oct-2026
+SONACOMS,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",08-Oct-2026
+SRF,21-Oct-2026,2026-10-21 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",14-Oct-2026
+SUNPHARMA,30-Oct-2026,2026-10-30 00:00:00,Board Meeting Intimation for consideration and approval the Unaudited Financial Results for the quarter and half year ended 30 September 2026,14-Oct-2026
+SUPREMEIND,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and Interim dividend, if any.",19-Oct-2026
+SUZLON,29-Oct-2026,2026-10-29 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",21-Oct-2026
+SWIGGY,22-Oct-2026,2026-10-22 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",07-Oct-2026
+SYRMA,30-Oct-2026,2026-10-30 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Oct-2026
+TATACONSUM,26-Oct-2026,2026-10-26 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",19-Oct-2026
+TATAELXSI,13-Oct-2026,2026-10-13 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",06-Oct-2026
+TATAPOWER,11-Nov-2026,2026-11-11 00:00:00,"To consider and approve the financial results for the quarter and half year ended September 30, 2026, and other business matters",07-Oct-2026
+TATASTEEL,07-Nov-2026,2026-11-07 00:00:00,"TATASTEEL : 07-Nov-2026 :  The Company has informed the Exchange that a Board meeting to be held on October 27, 2026 has been re-scheduled. Further, the Company has informed the Exchange that the meeting of the Board of Directors of the Company will be held on November 07, 2026, to consider and approve the financial results for the period ended September 30, 2026, and other business matters.",24-Oct-2026
+TCS,08-Oct-2026,2026-10-08 00:00:00,Approval of the Financial Results and consideration of declaration of second interim dividend,22-Sep-2026
+TECHM,15-Oct-2026,2026-10-15 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026, dividend, bonus and other business matters",30-Sep-2026
+TIINDIA,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",26-Oct-2026
+TITAN,05-Nov-2026,2026-11-05 00:00:00,To consider Fund Raising,02-Nov-2026
+TMPV,13-Nov-2026,2026-11-13 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",23-Oct-2026
+TORNTPHARM,23-Oct-2026,2026-10-23 00:00:00,To consider other business matters,06-Oct-2026
+TRENT,29-Oct-2026,2026-10-29 00:00:00,Notice of Board Meeting,06-Oct-2026
+TVSMOTOR,28-Oct-2026,2026-10-28 00:00:00,"Board Meeting intimation for considering and approving, Inter-Alia Unaudited (Limited Reviewed) Financial Results for the quarter ended 30th September 2026 (Standalone and Consolidated)",16-Oct-2026
+UJJIVANSFB,16-Oct-2026,2026-10-16 00:00:00,To consider fund raising by issue of equity shares of the Bank on preferential basis.,13-Oct-2026
+ULTRACEMCO,18-Jan-2027,2027-01-18 00:00:00,"To consider and approve the financial results for the period ended December 31, 2026",01-Dec-2026
+UNIONBANK,19-Oct-2026,2026-10-19 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",13-Oct-2026
+UNITDSPR,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",12-Oct-2026
+UNOMINDA,05-Nov-2026,2026-11-05 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026.",26-Oct-2026
+UPL,02-Nov-2026,2026-11-02 00:00:00,"Intimation of Board Meeting for the quarter and half year ended September 30, 2026.",26-Oct-2026
+VBL,30-Oct-2026,2026-10-30 00:00:00,"Pursuant to the provisions of Regulation 29 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we wish to inform you that a meeting of the Board of Directors of the Company will be held on Friday, October 30, 2026 inter-alia to consider and approve the following:(i) Unaudited Financial Results of the Company, both on Standalone and Consolidated basis, for the Quarter and Nine Months ended September 30, 2026. (ii) Declaration of 3rd interim dividend to the Equity Shareholders of the Company for the Financial Year 2026.In continuation to our letter dated September 25, 2026 regarding the closure of Trading Window from October 1, 2026 till 48 hours after public announcement of the Unaudited Financial Results for the Quarter and Nine Months ended September 30, 2026, we wish to inform you that the Trading Window will be closed till November 1, 2026.Further, please note that the Company is following 1st January to 31st December as its Financial Year in terms of Section 2(41) of the Companies Act, 2013 as approved by the Company Law Board.",23-Oct-2026
+VEDL,28-Oct-2026,2026-10-28 00:00:00,"To consider and approve the unaudited financial results for the period ended September 30, 2026",22-Oct-2026
+VMM,21-Oct-2026,2026-10-21 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",14-Oct-2026
+VOLTAS,06-Nov-2026,2026-11-06 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",30-Oct-2026
+WAAREEENER,27-Oct-2026,2026-10-27 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",22-Oct-2026
+WIPRO,15-Oct-2026,2026-10-15 00:00:00,"Pursuant to Regulation 29(1) of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, it is hereby informed that the next meeting of the Board of Directors of Wipro Limited ( the Company ) will be held over October 14-15, 2026 to consider and approve, inter alia:a) the condensed audited standalone and consolidated financial results of the Company under lndAS for the quarter and half year ended September 30, 2026.b) the condensed audited consolidated financial results of the Company under IFRS for the quarter and half year ended September 30, 2026.",05-Oct-2026
+YESBANK,17-Oct-2026,2026-10-17 00:00:00,"Intimation of the date of the Board Meeting for considering Un-audited Financial Results for the Quarter (Q2) and Half Year ended September 30, 2026",05-Oct-2026
+ZYDUSLIFE,04-Nov-2026,2026-11-04 00:00:00,"To consider and approve the financial results for the period ended September 30, 2026",19-Oct-2026
