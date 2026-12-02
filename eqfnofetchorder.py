@@ -75,7 +75,7 @@ def fetch_stock_data(stock: str):
                     f'https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?'
                     f'functionName=getTradeInfoDerivative&symbol={encoded_stock}&identifier={fustk_encoded}'
                 )
-
+                #it seems new identifier - https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getTradeInfoDerivative&symbol=TCS&identifier=FUTSTKTCS29-12-2026XX0.00"
                 fuorder_resp = session.get(fubuysell_url, headers=headers)
                 fuorder_resp.raise_for_status()
                 fustkjson = fuorder_resp.json()

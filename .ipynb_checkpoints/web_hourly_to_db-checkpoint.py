@@ -15,9 +15,10 @@ BASE_DIR_db = "/home/shail/db"
 # Getting hourly data from NSE webpage
 def fetch_stock_data(stock):
     stock_encode = stock.replace('&', '%26')
-    main_url = 'https://www.nseindia.com'
-    api_url = f'https://www.nseindia.com/api/quote-equity?symbol={stock_encode}&section=trade_info'
-    api2 = f'https://www.nseindia.com/api/quote-equity?symbol={stock_encode}'
+    main_url = 'https://www.nseindia.in'
+    api_url = f'https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolData&marketType=N&series=EQ&symbol={stock_encode}'
+    #api_url = f'https://www.nseindia.com/api/quote-equity?symbol={stock_encode}&section=trade_info'
+    #api2 = f'https://www.nseindia.com/api/quote-equity?symbol={stock_encode}'
     #headers = {
     #    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
     #    'Referer': main_url
@@ -25,7 +26,8 @@ def fetch_stock_data(stock):
     headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
                   'Chrome/91.0.4472.124 Safari/537.36',
-    'Referer': f'https://www.nseindia.com/get-quotes/equity?symbol={stock_encode}',
+    #'Referer': f'https://www.nseindia.com/get-quotes/equity?symbol={stock_encode}',
+    'Referer': f'https://www.nseindia.in', 
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.5'
     }
@@ -47,22 +49,22 @@ def fetch_stock_data(stock):
         session.get(main_url, headers=headers)
         time.sleep(1)  # Adding a 1-second delay between requests
         response = session.get(api_url, headers=headers)
-        response2 = session.get(api2, headers=headers)
+        #response2 = session.get(api2, headers=headers)
         response.raise_for_status()  # Raise HTTPError for bad responses
 
         data = response.json()
-        data2 = response2.json()
+        data2 = data['equityResponse'][0]
         ttime = datetime.now().strftime('%H:%M:%S')
-        Tvol = data.get('marketDeptOrderBook', {}).get('tradeInfo', {}).get('totalTradedVolume', 0)
-        Tvalue = data.get('marketDeptOrderBook', {}).get('tradeInfo', {}).get('totalTradedValue', 0)
-        qtyDiff = Tvol - data.get('securityWiseDP', {}).get('quantityTraded', 0)
+        Tvol = data2.get('tradeInfo', {}).get('totalTradedVolume', 0)
+        Tvalue = data2.get('tradeInfo', {}).get('totalTradedValue', 0)
+        qtyDiff = Tvol - data2.get('tradeInfo', {}).get('quantitytraded', 0)
         finaldata = [
-            stock, data.get('securityWiseDP', {}).get('secWiseDelPosDate', None), ttime, Tvalue, Tvol, qtyDiff,
-            data.get('securityWiseDP', {}).get('quantityTraded', 0), data.get('securityWiseDP', {}).get('deliveryQuantity', 0),
-            data2.get('priceInfo', {}).get('lastPrice', 0), data2.get('priceInfo', {}).get('open', 0),
-            data2.get('priceInfo', {}).get('intraDayHighLow', {}).get('max', 0), data2.get('priceInfo', {}).get('intraDayHighLow', {}).get('min', 0),
-            data2.get('priceInfo', {}).get('vwap', 0), data2.get('priceInfo', {}).get('pChange', 0), data2.get('priceInfo', {}).get('change', 0)
-        ]
+            stock, data2.get('lastUpdateTime', None), ttime, Tvalue, Tvol, qtyDiff,
+            data2.get('tradeInfo', {}).get('quantitytraded', 0), 
+            data2.get('tradeInfo', {}).get('deliveryquantity', 0),
+            data2.get('tradeInfo', {}).get('lastPrice', 0), data2.get('metaData', {}).get('open', 0),
+            data2.get('metaData', {}).get('dayHigh', 0), data2.get('metaData', {}).get('dayLow', 0),
+            data2.get('metaData', {}).get('averagePrice', 0), data2.get('metaData', {}).get('pChange', 0), data2.get('metaData', {}).get('change', 0)]
         return finaldata
 
     except requests.exceptions.RequestException as e:
@@ -86,7 +88,8 @@ if __name__ == "__main__":
         #hourlypath = '/Users/shail/Documents/Trading/shortlist/hourly/hrlyweb_' + indices + "_" + datetime.now().strftime("%Y-%m-%d-%H-%M") +   ".csv"
         hourlypath = os.path.join(BASE_DIR, "shortlist", "hourly", f"hourlyweb_{indices}-{datetime.now().strftime('%Y-%m-%d-%H-%M')}.csv")
         with open(inputfile, "r") as f:
-            stocks = [item.strip() for item in f.readlines()]
+            #stocks = [item.strip() for item in f.readlines()]
+            stocks = [item.strip().replace("&", "%26") for item in f]
 
         with ThreadPoolExecutor(max_workers=9) as executor:
             results = list(tqdm(executor.map(fetch_stock_data, stocks), total=len(stocks)))

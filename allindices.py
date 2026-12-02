@@ -33,12 +33,21 @@ indices = [
     "NIFTY CONSUMER DURABLES", "NIFTY OIL & GAS", "NIFTY MIDSMALL HEALTHCARE","NIFTY TOTAL MARKET"
 ]
 
+#headers = {
+#    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+#    "Accept": "application/json, text/plain, */*",
+#    "Referer": "www.nseindia.com",
+#    "Accept-Encoding": "gzip, deflate, br"
+#}
+
 headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
-    "Referer": "www.nseindia.com",
-    "Accept-Encoding": "gzip, deflate, br"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "*/*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.nseindia.in",
+    "X-Requested-With": "XMLHttpRequest",
 }
+
 
 nfcolumns = ['symbol', 'Date', 'Time', 'dayHigh', 'dayLow',
             'lastPrice', 'change', 'pChange', 'ffmc',
@@ -48,7 +57,7 @@ nfcolumns = ['symbol', 'Date', 'Time', 'dayHigh', 'dayLow',
 with httpx.Client(follow_redirects=True) as client:
     try:
         # Step 1: Initialize cookies
-        client.get("https://www.nseindia.com", headers=headers)
+        client.get("https://www.nseindia.in", headers=headers)
         time.sleep(1)
 
         for index in indices:
@@ -76,7 +85,7 @@ with httpx.Client(follow_redirects=True) as client:
                     
                     # Save to individual table
                     table_name = clean_table_name(index)
-                    df[nfcolumns].to_sql(table_name, conn, if_exists='append', index=False)
+                    #df[nfcolumns].to_sql(table_name, conn, if_exists='append', index=False)
                     print(f"Exported: {table_name}")
 
                 time.sleep(1)
