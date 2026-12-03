@@ -51,30 +51,32 @@ def diffprocess(df):
     return df
 
 def valuechange(df):
-    df = df.copy()
-    df.rename(columns={
-        'declines':'Dec','advances':'Adv','unchanged':'Unchg',
-        'dayHigh':'High','dayLow':'Low','lastPrice':'LTP',
-        'pChange':'pchg','change':'chg',
-        'totalTradedVolume':'Tvol','totalTradedValue':'Tval'
-    }, inplace=True)
+    """Per-minute changes for one index; expects rows ordered newest first."""
+    df = df.rename(columns={
+        'index':'symbol','percChange':'pchg','last':'LTP','high':'High','low':'Low',
+        'advance_symbol':'Adv','decline_symbol':'Dec',
+        'value':'Tval','volume':'Tvol',   # already in Rs crore and lakh shares
+    }).reset_index(drop=True)
+    df = safe_numeric(df, ['pchg','LTP','High','Low','previousClose','Adv','Dec',
+                           'total_symbol','Tval','Tvol'])
 
-    df['ffmc'] = (df.get('ffmc',0)/10000000).round(3)
-    df['Valchg'] = (df['Tval'].diff(-1)/10000000).round(2)
-    df['Volchg'] = (df['Tvol'].diff(-1)/100000).round(2)
-    df['Chgavg'] = (df['Valchg']*100/df['Volchg']).round(2)
-    df['Tavgchg%'] = (df['Chgavg'].diff(-1)*100/df['Chgavg'].shift(-1).replace(0,pd.NA)).round(2)
-    df['Valchg%'] = (df['Tval'].diff(-1)*100/df['Tval'].shift(-1).replace(0,pd.NA)).round(2)
-    df['Volchg%'] = (df['Tvol'].diff(-1)*100/df['Tvol'].shift(-1).replace(0,pd.NA)).round(2)
+    df['chg'] = (df['LTP'] - df['previousClose']).round(2)
+    df['Unchg'] = df['total_symbol'] - df['Adv'] - df['Dec']
+    df['Valchg'] = df['Tval'].diff(-1).round(2)
+    df['Volchg'] = df['Tvol'].diff(-1).round(2)
+    df['Chgavg'] = (df['Valchg']*100/df['Volchg'].replace(0,np.nan)).round(2)
+    df['Tavgchg%'] = (df['Chgavg'].diff(-1)*100/df['Chgavg'].shift(-1).replace(0,np.nan)).round(2)
+    df['Valchg%'] = (df['Valchg']*100/df['Tval'].shift(-1).replace(0,np.nan)).round(2)
+    df['Volchg%'] = (df['Volchg']*100/df['Tvol'].shift(-1).replace(0,np.nan)).round(2)
     df['Var%'] = (df['Valchg%']-df['Volchg%']).round(2)
-    df['rto%'] = (df['Valchg%']/df['Volchg%']).round(2)
-    df['Totavg'] = (df['Tval']/df['Tvol']).round(2)
-    df['Tval'] = (df['Tval']/10000000).round(3)
-    df.fillna(0, inplace=True)
+    df['rto%'] = (df['Valchg%']/df['Volchg%'].replace(0,np.nan)).round(2)
+    df['Totavg'] = (df['Tval']*100/df['Tvol'].replace(0,np.nan)).round(2)
+    num = df.select_dtypes('number').columns
+    df[num] = df[num].fillna(0)
 
-    keep = ['symbol','Date','Time','pchg','Valchg','Volchg','Valchg%','Volchg%',
+    keep = ['symbol','Date','Time','runtime','pchg','Valchg','Volchg','Valchg%','Volchg%',
             'Var%','High','Low','LTP','chg','Adv','Dec','Unchg',
-            'Tvol','Tval','Chgavg','rto%','Totavg']
+            'Tvol','Tval','Chgavg','Tavgchg%','rto%','Totavg']
     return df[[c for c in keep if c in df.columns]]
 
 def load_sql(db_path, table, query):
@@ -100,14 +102,13 @@ def plot_charts(df, label, chart_specs):
             st.altair_chart(chart, width="stretch")
 
 # -----------------------------
-# Load Index Tables
+# Load Index Snapshots (written by allindices_adv.py)
 # -----------------------------
-idx_tables = ["50","BANK","IT","PHARMA","METAL","OIL_GAS","TOTAL_MARKET"]
-idx_path = os.path.join(BASE_DIR_db, 'allindices.db')
-
-dfs = {tab: load_sql(idx_path, tab, f"SELECT * FROM '{tab}' WHERE Date='{TODAY}' ORDER BY Time DESC") for tab in idx_tables}
-index_dataframes = {name: valuechange(dfs[tab]) for name, tab in zip(
-    ["NIFTY 50","BANK","IT","PHARMA","METAL","OIL & GAS","TOTAL MARKET"], idx_tables)}
+idx_path = os.path.join(BASE_DIR_db, 'allindices_adv.db')
+idx_all = load_sql(idx_path, 'indices_adv',
+                   f"SELECT * FROM indices_adv WHERE Date='{TODAY}' ORDER BY Time DESC")
+index_dataframes = {name: valuechange(group)
+                    for name, group in idx_all.groupby('index', sort=False)}
 
 # -----------------------------
 # Load Turnover Tables
@@ -152,14 +153,17 @@ COMMON_CHART_SPECS = [
 # -----------------------------
 # Index Section
 # -----------------------------
-st.subheader(f"{selected_index} DataFrame")
-st.dataframe(index_dataframes[selected_index].head(50))
+if selected_index is None:
+    st.info(f"No index data for {TODAY} yet.")
+else:
+    st.subheader(f"{selected_index} DataFrame")
+    st.dataframe(index_dataframes[selected_index].head(50))
 
-# Parse time with hh:mm:ss for index tables
-plot_df = parse_time(index_dataframes[selected_index].copy(), "%H:%M:%S")
+    # Parse time with hh:mm for index snapshots
+    plot_df = parse_time(index_dataframes[selected_index].copy(), "%H:%M")
 
-# Plot charts for index
-plot_charts(plot_df, selected_index, COMMON_CHART_SPECS)
+    # Plot charts for index
+    plot_charts(plot_df, selected_index, COMMON_CHART_SPECS)
 
 # -----------------------------
 # Turnover Section
