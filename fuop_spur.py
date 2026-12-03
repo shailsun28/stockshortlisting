@@ -65,6 +65,7 @@ df = pd.json_normalize(jsondata['data'])
 df['Time'] = current_time
 df['Date'] = current_date
 df.to_sql('spur', conn, if_exists='append', index=False)
+conn.close()
 #bank = df[nfcolumns]
 endtime = datetime.now()
 elapsed = endtime - starttime
