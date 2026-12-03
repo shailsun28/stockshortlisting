@@ -145,7 +145,7 @@ def process_file(filepath, filename, db_path):
     # Write to SQLite
     df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
     df = df.drop_duplicates(subset=['Stock', 'Date', 'Time'])
-    df.to_sql(filename, conn, if_exists='replace', index=False)
+    df.to_sql(filename, conn, if_exists='append', index=False)
     print ("The total row and columns save to db are:  ",df.shape)
     conn.close()
     return df
