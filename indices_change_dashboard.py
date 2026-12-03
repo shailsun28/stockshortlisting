@@ -67,57 +67,44 @@ def diffprocess(df):
     return df
 
 def valuechange(df):
-    df = df.copy()
-    df.rename(columns={
-        'declines': 'Dec',
-        'advances': 'Adv',
-        'unchanged': 'Unchg',
-        'dayHigh': 'High',
-        'dayLow': 'Low',
-        'lastPrice': 'LTP',
-        'pChange': 'pchg',
-        'change': 'chg',
-        'totalTradedVolume': 'Tvol',
-        'totalTradedValue': 'Tval'
-    }, inplace=True)
+    """Per-minute changes for one index and one day; expects rows ordered newest first."""
+    df = df.rename(columns={
+        'index': 'symbol', 'percChange': 'pchg', 'last': 'LTP', 'high': 'High', 'low': 'Low',
+        'advance_symbol': 'Adv', 'decline_symbol': 'Dec',
+        'value': 'Tval', 'volume': 'Tvol',   # already in Rs crore and lakh shares
+    })
 
     # Convert numeric columns
-    df = safe_numeric(df, ['Tval', 'Tvol', 'High', 'Low', 'LTP', 'chg', 'pchg', 'Adv', 'Dec', 'Unchg'])
-
-    # Scale totals: Tval in crores (1e7), Tvol in lakhs (1e5)
-    df['ffmc'] = (df.get('ffmc', 0) / 1e7).round(3)
-    df['Tval'] = (df['Tval'] / 1e7).round(3)   # crores
-    df['Tvol'] = (df['Tvol'] / 1e5).round(3)   # lakhs
-    #df['Tval'] = (df['Tval'] / 1e).round(3)   # crores
-    #df['Tvol'] = (df['Tvol'] / 1e5).round(3)   # lakhs
+    df = safe_numeric(df, ['Tval', 'Tvol', 'High', 'Low', 'LTP', 'previousClose',
+                           'pchg', 'Adv', 'Dec', 'total_symbol'])
+    df['chg'] = (df['LTP'] - df['previousClose']).round(2)
+    df['Unchg'] = df['total_symbol'] - df['Adv'] - df['Dec']
 
     # Changes (current row - next row, so last row is NaN)
     df['Valchg'] = (df['Tval'] - df['Tval'].shift(-1)).round(3)
     df['Volchg'] = (df['Tvol'] - df['Tvol'].shift(-1)).round(3)
 
     # Percent changes (relative to next row, so last row is NaN)
-    df['Valchg%'] = ((df['Tval'] - df['Tval'].shift(-1)) * 100 / df['Tval'].shift(-1)).round(3)
-    df['Volchg%'] = ((df['Tvol'] - df['Tvol'].shift(-1)) * 100 / df['Tvol'].shift(-1)).round(3)
+    df['Valchg%'] = (df['Valchg'] * 100 / df['Tval'].shift(-1).replace(0, np.nan)).round(3)
+    df['Volchg%'] = (df['Volchg'] * 100 / df['Tvol'].shift(-1).replace(0, np.nan)).round(3)
 
     # Other derived metrics
-    if 'Valchg' in df.columns and 'Volchg' in df.columns:
-        df['Chgavg'] = (df['Valchg'] * 100 / df['Volchg']).round(3)
-        df['Tavgchg%'] = ((df['Chgavg'] - df['Chgavg'].shift(-1)) * 100 / df['Chgavg'].shift(-1)).round(3)
-
+    df['Chgavg'] = (df['Valchg'] * 100 / df['Volchg'].replace(0, np.nan)).round(3)
+    df['Tavgchg%'] = ((df['Chgavg'] - df['Chgavg'].shift(-1)) * 100 / df['Chgavg'].shift(-1).replace(0, np.nan)).round(3)
     df['Var%'] = (df['Valchg%'] - df['Volchg%']).round(3)
-    df['rto%'] = (df['Valchg%'] / df['Volchg%']).round(3)
-    df['Totavg'] = (df['Tval'] / df['Tvol']).round(3)
+    df['rto%'] = (df['Valchg%'] / df['Volchg%'].replace(0, np.nan)).round(3)
+    df['Totavg'] = (df['Tval'] * 100 / df['Tvol'].replace(0, np.nan)).round(3)
     df['Prng'] = (df['High'] - df['Low']).round(2)
 
     # Leave NaNs as-is so charts skip them (avoids misleading zeros)
 
     keep = [
-        'symbol','Date','Time','pchg','Valchg','Volchg','Valchg%','Volchg%',
+        'symbol','Date','Time','runtime','pchg','Valchg','Volchg','Valchg%','Volchg%',
         'Var%','High','Low','LTP','chg','Adv','Dec','Unchg',
-        'Tvol','Tval','Chgavg','rto%','Totavg','Prng'
+        'Tvol','Tval','Chgavg','Tavgchg%','rto%','Totavg','Prng'
     ]
     return df[[c for c in keep if c in df.columns]]
-    
+
 def load_sql(db_path, table, query):
     with sqlite3.connect(db_path) as conn:
         return pd.read_sql_query(query, conn)
@@ -194,32 +181,30 @@ def plot_adv_dec_last_n_days(df, label, fmt="%H:%M:%S", n=1):
 num_days = st.sidebar.slider("Number of days to show", min_value=1, max_value=90, value=1)
 
 # -----------------------------
-# Load Index Tables
+# Load Index Snapshots (written by allindices_adv.py)
 # -----------------------------
-idx_tables = ["50","BANK","IT","PHARMA","METAL","OIL_GAS","TOTAL_MARKET"]
-idx_path = os.path.join(BASE_DIR_db, 'allindices.db')
+idx_path = os.path.join(BASE_DIR_db, 'allindices_adv.db')
 
-dfs = {
-    tab: parse_time(
-        load_sql(
-            idx_path,
-            tab,
-            f"""
-            SELECT *
-            FROM '{tab}'
-            WHERE Date IN (
-                SELECT DISTINCT Date FROM '{tab}' ORDER BY Date DESC LIMIT {num_days}
-            )
-            ORDER BY Date DESC
-            """),
-        "%H:%M:%S"
-    )
-    for tab in idx_tables
-}
+idx_all = parse_time(
+    load_sql(
+        idx_path,
+        'indices_adv',
+        f"""
+        SELECT *
+        FROM indices_adv
+        WHERE Date IN (
+            SELECT DISTINCT Date FROM indices_adv ORDER BY Date DESC LIMIT {num_days}
+        )
+        """),
+    "%H:%M"
+)
 
+# Changes are worked out within each day, because value and volume restart every morning
 index_dataframes = {
-    name: valuechange(dfs[tab])
-    for name, tab in zip(["NIFTY 50","BANK","IT","PHARMA","METAL","OIL & GAS","TOTAL MARKET"], idx_tables)
+    name: pd.concat(
+        [valuechange(day) for _, day in group.groupby('Date', sort=False)],
+        ignore_index=True)
+    for name, group in idx_all.groupby('index', sort=False)
 }
 
 # -----------------------------
@@ -272,7 +257,12 @@ if st.button("🔄 Refresh now"):
 
 # Sidebar selectors
 #selected_index = st.sidebar.selectbox("Select an Index:", list(index_dataframes.keys()))
-selected_index = st.sidebar.selectbox( "Select an Index:", list(index_dataframes.keys()), index=list(index_dataframes.keys()).index("BANK") )
+index_names = list(index_dataframes)
+if not index_names:
+    st.info("No index data yet. Check that allindices_adv.py is running.")
+    st.stop()
+default_idx = index_names.index("Nifty Bank") if "Nifty Bank" in index_names else 0
+selected_index = st.sidebar.selectbox("Select an Index:", index_names, index=default_idx)
 selected_turnover = st.sidebar.selectbox("Select Turnover Table:", list(turnover_dataframes.keys()))
 
 # Shared chart specs for both index and turnover
@@ -299,13 +289,13 @@ for col, color, title in COMMON_CHART_SPECS:
         column=col,
         label=selected_index,
         color=color,
-        fmt="%H:%M:%S",
+        fmt="%H:%M",
         n=num_days
     )
 # Adv/Dec combined
 
-plot_adv_dec_last_n_days(dfidx, selected_index, fmt="%H:%M:%S", n=num_days)
-#plot_adv_dec_last_n_days(index_dataframes[selected_index].copy(), selected_index, fmt="%H:%M:%S", n=num_days)
+plot_adv_dec_last_n_days(dfidx, selected_index, fmt="%H:%M", n=num_days)
+#plot_adv_dec_last_n_days(index_dataframes[selected_index].copy(), selected_index, fmt="%H:%M", n=num_days)
 # Ensure default is Bank
 
 
