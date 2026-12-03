@@ -146,7 +146,7 @@ def process_file(filepath, filename, db_path):
     df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
     df = df.drop_duplicates(subset=['Stock', 'Date', 'Time'])
     df.to_sql(filename, conn, if_exists='append', index=False)
-    print ("The total row and columns save to db are:  ",df.shape)
+    print ("The total columns and row save to db",df.shape)
     conn.close()
     return df
 
@@ -155,7 +155,7 @@ if __name__ == "__main__":
     print(f"* Task started at {starttime} *****")
     db_path = os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")
     #files_to_process = ["fno"]
-    files_to_process = ["fno"]
+    files_to_process = ["mystock"]
 
     for filename in files_to_process:
         filepath = os.path.join(BASE_DIR,"NiftyStocks",filename)
