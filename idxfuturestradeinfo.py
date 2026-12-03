@@ -23,14 +23,15 @@ def fetch_stock_data(stock: str):
 
     now = datetime.now()
     current_year = now.year
-    #current_month = now.month
-    current_month = 3
+    current_month = now.month
+    #current_month = 3
     current_time = now.strftime('%H:%M')
     current_date = now.strftime('%Y-%m-%d')
 
     encoded_stock = stock.replace('&', '%26')
     main_url = 'https://www.nseindia.com'
     fno_url = f'https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolDerivativesData&symbol={encoded_stock}'
+    print (fno_url)
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
                       'Chrome/91.0.4472.124 Safari/537.36',
