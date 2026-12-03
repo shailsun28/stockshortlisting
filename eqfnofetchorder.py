@@ -21,8 +21,8 @@ def fetch_stock_data(stock: str):
 
     now = datetime.now()
     current_year = now.year
-    #current_month = now.month
-    current_month = 4
+    current_month = now.month
+    #current_month = 4
     current_time = now.strftime('%H:%M:%S')
     current_date = now.strftime('%Y-%m-%d')
 
@@ -60,46 +60,51 @@ def fetch_stock_data(stock: str):
         eqjson = response.json()
         fno = response2.json()
 
-        all_futstk_data = [item for item in fno.get('data', []) if item.get('instrumentType') == 'FUTSTK']
+        # Nearest contract that has not expired yet. Matching on the calendar month
+        # broke in the days after month-end expiry (no contract left for that month).
+        today = now.date()
+        upcoming = sorted(
+            (item for item in fno.get('data', [])
+             if item.get('instrumentType') == 'FUTSTK'
+             and datetime.strptime(item['expiryDate'], '%d-%b-%Y').date() >= today),
+            key=lambda item: datetime.strptime(item['expiryDate'], '%d-%b-%Y'),
+        )
 
-        for item in all_futstk_data:
-            expiry_date_str = item.get('expiryDate')
-            expiry_date = datetime.strptime(expiry_date_str, '%d-%b-%Y')
+        if upcoming:
+            item = upcoming[0]
+            current_month_identifier = item['identifier']
+            fustk_encoded = current_month_identifier.replace('&', '%26')
 
-            if expiry_date.year == current_year and expiry_date.month == current_month:
-                current_month_identifier = item['identifier']
-                fustk_encoded = current_month_identifier.replace('&', '%26')
+            fubuysell_url = (
+                f'https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?'
+                f'functionName=getTradeInfoDerivative&symbol={encoded_stock}&identifier={fustk_encoded}'
+            )
+            #it seems new identifier - https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getTradeInfoDerivative&symbol=TCS&identifier=FUTSTKTCS29-12-2026XX0.00"
+            fuorder_resp = session.get(fubuysell_url, headers=headers)
+            fuorder_resp.raise_for_status()
+            fustkjson = fuorder_resp.json()
 
-                fubuysell_url = (
-                    f'https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?'
-                    f'functionName=getTradeInfoDerivative&symbol={encoded_stock}&identifier={fustk_encoded}'
-                )
-                #it seems new identifier - https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getTradeInfoDerivative&symbol=TCS&identifier=FUTSTKTCS29-12-2026XX0.00"
-                fuorder_resp = session.get(fubuysell_url, headers=headers)
-                fuorder_resp.raise_for_status()
-                fustkjson = fuorder_resp.json()
-
-                listnew = [
-                    stock, current_date, current_time,
-                    eqjson.get('equityResponse', [{}])[0].get('orderBook', {}).get('totalBuyQuantity', None),
-                    eqjson.get('equityResponse', [{}])[0].get('orderBook', {}).get('totalSellQuantity', None),
-                    eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedValue', None),
-                    eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedVolume', None),
-                    eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('dayHigh', None),
-                    eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('change', None),
-                    eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('pChange', None),
-                    eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('previousClose', None),
-                    eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('averagePrice', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('last', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('change', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('perchange', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('orderBook', {}).get('totalSellQuantity', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('orderBook', {}).get('totalBuyQuantity', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedVolume', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedValue', None),
-                    fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('openinterest', None)
-                ]
-                return listnew
+            listnew = [
+                stock, current_date, current_time,
+                eqjson.get('equityResponse', [{}])[0].get('orderBook', {}).get('totalBuyQuantity', None),
+                eqjson.get('equityResponse', [{}])[0].get('orderBook', {}).get('totalSellQuantity', None),
+                eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedValue', None),
+                eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedVolume', None),
+                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('dayHigh', None),
+                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('change', None),
+                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('pChange', None),
+                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('previousClose', None),
+                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('averagePrice', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('last', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('change', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('perchange', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('orderBook', {}).get('totalSellQuantity', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('orderBook', {}).get('totalBuyQuantity', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedVolume', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedValue', None),
+                fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('openinterest', None)
+            ]
+            return listnew
 
         # If no matching expiry found
         return [stock] + [None] * 19
@@ -116,12 +121,14 @@ def process_file(filepath, filename, db_path):
 
     # Read stock symbols
     with open(filepath, 'r') as file:
-        #stocks = [line.strip().replace('&','%26') for line in file.readlines()]
-        stocks = [line.strip() for line in file.readlines()]
+        stocks = [line.strip().replace('&','%26') for line in file.readlines()]
+        #print (stocks)
+        #stocks = [line.strip() for line in file.readlines()]
 
     # Fetch data using multi-threading
     with ThreadPoolExecutor(max_workers=10) as executor:
         results = list(tqdm(executor.map(fetch_stock_data, stocks), total=len(stocks)))
+        print (len(results))
 
     # Filter out failed requests (None)
     results = [res for res in results if res]
@@ -138,20 +145,14 @@ def process_file(filepath, filename, db_path):
     # Write to SQLite
     df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
     df = df.drop_duplicates(subset=['Stock', 'Date', 'Time'])
-    df.to_sql(filename, conn, if_exists='append', index=False)
+    df.to_sql(filename, conn, if_exists='replace', index=False)
+    print ("The total row and columns save to db are:  ",df.shape)
     conn.close()
     return df
 
 if __name__ == "__main__":
     starttime = datetime.now()
     print(f"* Task started at {starttime} *****")
-
-
-
-
-
-    
-    
     db_path = os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")
     #files_to_process = ["fno"]
     files_to_process = ["fno"]
