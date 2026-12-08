@@ -3,7 +3,6 @@ from tqdm import tqdm
 import numpy as np
 from datetime import date, timedelta, datetime
 import pandas as pd
-import sqlite3
 import os
 
 
@@ -11,9 +10,15 @@ starttime = datetime.now()
 print (f"Script started at {starttime.strftime('%H:%M:%S')}")
 #BASE_DIR = "/Users/shail/Documents/Trading"
 #BASE_DIR_db = "/Users/shail/Documents/Trading/market-turnover/db"
-from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
+from config import BASE_DIR  # machine-specific paths, see config.py
+from db_reader import ENGINE  # PostgreSQL 'marketdata' connection
 
-db_path = os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")
+# PostgreSQL columns are lowercase; map them back to the names used below
+HOURLY_COLS = {c.lower(): c for c in [
+    "Stock", "Date", "Runtime", "Tvalue", "Tvol", "qtyDiff", "cur_trd_qty",
+    "cur_dly", "LTP", "Open", "High", "Low", "VWAP", "PrChgP", "PrChg"]}
+
+
 # List of c_values
 c_values = [0.66, 0.79, 0.99, 1.33, 1.66, 1.99]
 # Get the current hour
@@ -39,13 +44,12 @@ today = date.today()
 #today = today - timedelta(days=2)
 
 print ("Running the script please wait till the task is complete ..... ")
-#tadb_path = "/Users/shail/Documents/Trading/market-turnover/db/TA_Stock.db"
-tadb_path = os.path.join(BASE_DIR_db, "deliveryavg.db")
-ta_conn = sqlite3.connect(tadb_path) # db connection to TA db
 #query = f"SELECT * FROM sma_vol where Date = '{today}'"
 query = "SELECT * FROM sma_vol WHERE Date IN (SELECT MAX(Date) FROM sma_vol GROUP BY Stock) ORDER BY Date desc"
 #query = f"SELECT * FROM sma_vol order by Date desc Limit 1"
-tadf = pd.read_sql_query(query, ta_conn)   
+tadf = pd.read_sql_query(query, ENGINE).rename(columns={
+    "stock": "Stock", "date": "Date", "val_cr": "Val_CR", "vol": "Vol",
+    "dlyavg_10": "DlyAvg_10", "volavg_10": "VolAvg_10"})
 
 gethour = datetime.now().strftime("%Y-%m-%d-%H")
 earn_path = os.path.join(BASE_DIR, "resultdate", "niftyallmarket_earnDate.csv")
@@ -55,14 +59,12 @@ earndf.loc[:, 'Date'] = pd.to_datetime(earndf['Date']).dt.date
 earndf.loc[earndf['Date'].isna(), 'Date'] = today
 dlylist = []
 periods = [5, 10, 21, 66, 125, 252]
-ot_path = os.path.join(BASE_DIR_db, "onetimehourly.db")
-ot_conn = sqlite3.connect(ot_path)  # db connection to TA db  
 results = {}  # dictionary to hold DataFrames per index
 
 for indices in indiceslist:
     print(f"Selecting stock from index {indices} with compare value {comparevalue} based on delivery ratio")
-    query = f'SELECT * FROM hrly_{indices}'
-    df_from_db = pd.read_sql_query(query, ot_conn)
+    query = f'SELECT * FROM onetime_hrly_{indices}'
+    df_from_db = pd.read_sql_query(query, ENGINE).rename(columns=HOURLY_COLS)
     date_format = '%d-%b-%Y %H:%M:%S'
 
     df_from_db['Date'] = pd.to_datetime(df_from_db['Date'], format=date_format, errors='coerce')
@@ -84,7 +86,7 @@ for indices in indiceslist:
                 dly_avg = fromtadf.loc[0, 'DlyAvg_10']
                 dlyratio = alldf.loc[0, 'cur_dly'] / dly_avg if dly_avg else 0
                 vol_avg_10 = fromtadf.loc[0, 'VolAvg_10']
-                traded_qty_rto = round((alldf.loc[0, 'Tvol'] * 100000) / vol_avg_10, 2) if vol_avg_10 else 0
+                traded_qty_rto = round(alldf.loc[0, 'Tvol'] / vol_avg_10, 2) if vol_avg_10 else 0
                 resultdate = resdf.iloc[0, 1]
                 ResInDays = resdf.iloc[0, 1] - today
                 if dlyratio >= comparevalue:
@@ -123,8 +125,6 @@ for idx, df in results.items():
     print (f"Displaying top 10 order by dly_RTO")
     print (df.head(10))
 
-ot_conn.close()
-ta_conn.close() 
 print("\2\n"+" ******************  Task Completed! ********************* ")
 endtime = datetime.now()
 print (f'Task completed at {endtime}')

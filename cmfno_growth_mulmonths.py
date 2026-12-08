@@ -8,7 +8,8 @@ from datetime import datetime
 # --- CONFIGURATION ---
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 DB_PATH = os.path.join(BASE_DIR_db, "growth_nse_db.db")
-MAIN_URL = 'https://www.nseindia.com'
+#MAIN_URL = 'https://www.nseindia.com'
+MAIN_URL = 'https://www.nseindia.in'
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     'Referer': MAIN_URL
@@ -34,7 +35,8 @@ def fetch_cm_data(year, month):
     short_yr = str(year)[-2:]
     mn = month
     #mn = month.upper()
-    api = f'https://www.nseindia.com/api/historicalOR/cm/tbg/daily?month={mn}&year={short_yr}'
+    api = f'https://www.nseindia.in/api/historicalOR/cm/tbg/daily?month={mn}&year={short_yr}'
+
     
     df = get_data_from_url(api)
     renaming = {

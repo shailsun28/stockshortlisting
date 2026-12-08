@@ -16,7 +16,7 @@ db_path = os.path.join(BASE_DIR_db, 'fnolivedata.db')
 conn = sqlite3.connect(db_path)
 
 current_date = starttime.strftime('%Y-%m-%d')
-main_url = 'https://www.nseindia.com'
+main_url = 'https://www.nseindia.in'
 nbfu_url = "https://www.nseindia.com/api/liveEquity-derivatives?index=nifty_bank_fut"
 
 headers = {

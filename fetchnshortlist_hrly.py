@@ -6,8 +6,8 @@ from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.p
 # Define the path to the scripts
 #script_path = '/Users/shail/Documents/Trading/My-Code/'
 
-# Run web_hourly_to_db.py
-web_hourly_script = os.path.join(BASE_DIR, "web_hourly_to_db.py")
+# Run webhourlytopg.py
+web_hourly_script = os.path.join(BASE_DIR, "webhourlytopg.py")
 #onetimedb_script = f"{BASE_DIR}onetimedb_hrly_shortlist.py"
 onetimedb_script = os.path.join(BASE_DIR, "hrly_fno_nonfno_shortlist.py")
 

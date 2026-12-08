@@ -3,55 +3,74 @@ from tqdm import tqdm
 import numpy as np
 from datetime import date, timedelta, datetime
 import pandas as pd
-import sqlite3
+from sqlalchemy import text
 import os
 starttime = datetime.now()
 print (f"Script started at {starttime.strftime('%H:%M:%S')}")
 #BASE_DIR = "/Users/shail/Documents/Trading"
 #BASE_DIR_db = "/Users/shail/Documents/Trading/market-turnover/db"
-from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
+from config import BASE_DIR  # machine-specific paths, see config.py
+from db_reader import ENGINE  # PostgreSQL 'marketdata' connection
+
+# PostgreSQL columns are lowercase; map them back to the names used below
+HOURLY_COLS = {c.lower(): c for c in [
+    "Stock", "Date", "Runtime", "Tvalue", "Tvol", "qtyDiff", "cur_trd_qty",
+    "cur_dly", "LTP", "Open", "High", "Low", "VWAP", "PrChgP", "PrChg"]}
+
+def load_history(symbols):
+    """Latest 30 completed days per symbol in one query (the longest average needs 21)."""
+    query = text("""
+        SELECT * FROM (
+            SELECT *, row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
+            FROM nsestock_t WHERE symbol = ANY(:symbols) AND date < :today
+        ) t WHERE rn <= 30 ORDER BY symbol, rn
+    """)
+    with ENGINE.connect() as conn:
+        df = pd.read_sql_query(query, conn, params={"symbols": symbols, "today": date.today().isoformat()})
+    # Some numeric columns are stored as text in PostgreSQL
+    for col in ["deliv_qty", "deliv_per", "last_price"]:
+        df[col] = pd.to_numeric(df[col].str.strip(), errors="coerce")
+    return {symbol: rows for symbol, rows in df.groupby("symbol")}, df.iloc[0:0]
+
+
+def avg_back(s, n):
+    """Mean of each row and the n-1 older rows (rows are newest first)."""
+    return s.iloc[::-1].rolling(n).mean().iloc[::-1].round(1)
 
 def dlyrto_cal_func(stock: str):
     """
     Process bhavcopy + 52-week data for a single stock.
     """
-    db_path = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-    conn = sqlite3.connect(db_path)
-
     # Define all column renames in one dictionary
     rename_map = {
-        'TURNOVER_LACS': 'Val_CR',
-        'DELIV_QTY' : 'DlyQty',
-        'DELIV_PER': 'DlyPct',
-        'TTL_TRD_QNTY': 'Vol',
-        'HIGH_PRICE': 'HiPr',
-        'LAST_PRICE': 'LTP',
-        'AVG_PRICE': 'AvgPr',
-        'SYMBOL': 'Stock',
-        'DATE': 'Date',
-        'LOW_PRICE': 'LoPr',
-        'PREV_CLOSE': 'PvPr',
-        'CLOSE_PRICE': 'ClPr'
+        'turnover_lacs': 'Val_CR',
+        'deliv_qty' : 'DlyQty',
+        'deliv_per': 'DlyPct',
+        'ttl_trd_qnty': 'Vol',
+        'high_price': 'HiPr',
+        'last_price': 'LTP',
+        'avg_price': 'AvgPr',
+        'symbol': 'Stock',
+        'date': 'Date',
+        'low_price': 'LoPr',
+        'prev_close': 'PvPr',
+        'close_price': 'ClPr'
     }
 
-
-    query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC LIMIT 360"
-    hl_df = pd.read_sql_query(query, conn)
-    hl_df.rename(columns=rename_map, inplace=True)
+    hl_df = history.get(stock, no_history).rename(columns=rename_map).reset_index(drop=True)
     hl_df['DlyQty'] = hl_df['DlyQty'].astype(int)
-    
 
     hl_df['Val_CR'] = round(hl_df['Val_CR'] / 100, 3)
 
     # Derived metrics
-    hl_df['DlyAvg_10'] = round(hl_df['DlyQty'].rolling(window=10, min_periods=10).mean().shift(-10), 1)
+    hl_df['DlyAvg_10'] = avg_back(hl_df['DlyQty'], 10)
     #hl_df['DlyRto_10'] = round(hl_df['DlyQty'] / hl_df['DlyAvg_10'], 1)
 
     # Rolling averages
     periods = [1, 5, 10, 21]
     for period in periods:
-        hl_df[f'VolAvg_{period}'] = round(hl_df['Vol'].rolling(window=period, min_periods=period).mean().shift(-period), 1)
-        hl_df[f'ValAvg_{period}'] = round(hl_df['Val_CR'].rolling(window=period, min_periods=period).mean().shift(-period), 1)
+        hl_df[f'VolAvg_{period}'] = avg_back(hl_df['Vol'], period)
+        hl_df[f'ValAvg_{period}'] = avg_back(hl_df['Val_CR'], period)
 
     hl_df['Vol_lac'] = round(hl_df['Vol'] / 100000, 3)
     #specific_map = { 'Pr_chg_%': 'prchg%', 'DlyRto_10': 'dly_RTO', 'VolRto_10': 'qty_rto' }
@@ -67,7 +86,6 @@ def dlyrto_cal_func(stock: str):
        'Vol_lac']
        
     hl_df = hl_df[selcol]
-    conn.close()
     #return hl_df
     return hl_df.head(1)
 
@@ -105,14 +123,12 @@ earndf.loc[:, 'Date'] = pd.to_datetime(earndf['Date']).dt.date
 earndf.loc[earndf['Date'].isna(), 'Date'] = today
 dlylist = []
 periods = [5, 10, 21, 66, 125, 252]
-ot_path = os.path.join(BASE_DIR_db, "onetimehourly.db")
-ot_conn = sqlite3.connect(ot_path)  # db connection to TA db  
 results = {}  # dictionary to hold DataFrames per index
 
 for indices in indiceslist:
     print(f"Selecting stock from index {indices} with compare value {comparevalue} based on delivery ratio")
-    query = f'SELECT * FROM hrly_{indices}'
-    df_from_db = pd.read_sql_query(query, ot_conn)
+    query = f'SELECT * FROM onetime_hrly_{indices}'
+    df_from_db = pd.read_sql_query(query, ENGINE).rename(columns=HOURLY_COLS)
     date_format = '%d-%b-%Y %H:%M:%S'
 
     df_from_db['Date'] = pd.to_datetime(df_from_db['Date'], format=date_format, errors='coerce')
@@ -122,6 +138,7 @@ for indices in indiceslist:
 
     with open(inputfile, "r") as f:
         stocks = [line.strip() for line in f]
+    history, no_history = load_history(stocks)
 
     for firm in stocks:
         try:
@@ -129,8 +146,8 @@ for indices in indiceslist:
             dfn = dlyrto_cal_func(firm).copy()
             hrn = df_from_db[df_from_db['Stock'] == firm].copy()
             hrn.reset_index(drop=True, inplace=True)
-            #converting volume to actual quantity instead in lac unit.
-            hrn['Tvolqty'] = hrn['Tvol']* 100000
+            # Tvol is already in shares; Tvalue is in rupees, Val1..Val21 are in crores
+            hrn['Tvalue_cr'] = hrn['Tvalue'] / 1e7
             resdf = earndf[earndf['Stock'] == firm]
             if dfn.shape[0] > 0:
                 #fromtadf = dfn.reset_index(drop=True).sort_values(by=['Date'], ascending=False)
@@ -139,15 +156,15 @@ for indices in indiceslist:
                 vol10_val = dfn['Vol10'].iloc[0] 
 
                 dlyratio = alldf.loc[0, 'cur_dly'] / dly10_val if dly10_val else 0
-                traded_qty_rto = round((alldf.loc[0, 'Tvolqty']) / vol10_val, 2) if vol10_val else 0
-                Valchg1p = round((hrn.loc[0,'Tvalue'] - dfn.loc[0, 'Val1'])*100 / dfn.loc[0, 'Val1'], 2)
-                Valchg5p = round((hrn.loc[0,'Tvalue'] - dfn.loc[0, 'Val5'])*100 / dfn.loc[0, 'Val5'], 2)
-                Valchg10p = round((hrn.loc[0,'Tvalue'] - dfn.loc[0, 'Val10'])*100 / dfn.loc[0, 'Val10'], 2)
-                Valchg21p = round((hrn.loc[0,'Tvalue'] - dfn.loc[0, 'Val21'])*100 / dfn.loc[0, 'Val21'], 2)
-                Volchg1p = round((hrn.loc[0,'Tvolqty'] - dfn.loc[0, 'Vol1'])*100 / dfn.loc[0, 'Vol1'], 2)
-                Volchg5p = round((hrn.loc[0,'Tvolqty'] - dfn.loc[0, 'Vol5'])*100 / dfn.loc[0, 'Vol5'], 2)
-                Volchg10p = round((hrn.loc[0,'Tvolqty'] - dfn.loc[0, 'Vol10'])*100 / dfn.loc[0, 'Vol10'], 2)
-                Volchg21p = round((hrn.loc[0,'Tvolqty'] - dfn.loc[0, 'Vol21'])*100 / dfn.loc[0, 'Vol21'], 2)
+                traded_qty_rto = round((alldf.loc[0, 'Tvol']) / vol10_val, 2) if vol10_val else 0
+                Valchg1p = round((hrn.loc[0,'Tvalue_cr'] - dfn.loc[0, 'Val1'])*100 / dfn.loc[0, 'Val1'], 2)
+                Valchg5p = round((hrn.loc[0,'Tvalue_cr'] - dfn.loc[0, 'Val5'])*100 / dfn.loc[0, 'Val5'], 2)
+                Valchg10p = round((hrn.loc[0,'Tvalue_cr'] - dfn.loc[0, 'Val10'])*100 / dfn.loc[0, 'Val10'], 2)
+                Valchg21p = round((hrn.loc[0,'Tvalue_cr'] - dfn.loc[0, 'Val21'])*100 / dfn.loc[0, 'Val21'], 2)
+                Volchg1p = round((hrn.loc[0,'Tvol'] - dfn.loc[0, 'Vol1'])*100 / dfn.loc[0, 'Vol1'], 2)
+                Volchg5p = round((hrn.loc[0,'Tvol'] - dfn.loc[0, 'Vol5'])*100 / dfn.loc[0, 'Vol5'], 2)
+                Volchg10p = round((hrn.loc[0,'Tvol'] - dfn.loc[0, 'Vol10'])*100 / dfn.loc[0, 'Vol10'], 2)
+                Volchg21p = round((hrn.loc[0,'Tvol'] - dfn.loc[0, 'Vol21'])*100 / dfn.loc[0, 'Vol21'], 2)
                 
                 #hl_df['ValChg%_10'] = round((hl_df['Val_CR'] - hl_df[f'ValAvg_{period}']) * 100 / hl_df[f'ValAvg_{period}'], 2)
                 
@@ -158,7 +175,7 @@ for indices in indiceslist:
                     dlylist.append((
                         firm, round(dlyratio, 2), round(alldf.loc[0, 'PrChgP'], 2), traded_qty_rto,
                         alldf.loc[0, 'High'], alldf.loc[0, 'cur_dly'],
-                        alldf.loc[0, 'Tvalue'], alldf.loc[0, 'Tvol'], alldf.loc[0, 'LTP'],
+                        round(alldf.loc[0, 'Tvalue_cr'], 3), alldf.loc[0, 'Tvol'], alldf.loc[0, 'LTP'],
                         alldf.loc[0, 'Low'], alldf.loc[0, 'VWAP'], alldf.loc[0, 'PrChg'],
                         dfn['Val_CR'].iloc[0],dfn['Vol'].iloc[0],dfn['Dly10'].iloc[0]
                         , resultdate, ResInDays, alldf.loc[0, 'capTime'] , Valchg1p, Volchg1p, Valchg5p, Volchg5p,Valchg10p ,Volchg10p, Valchg21p, Volchg21p
@@ -177,6 +194,13 @@ for indices in indiceslist:
     # Store in dictionary with index name as key
     results[indices] = dlydf_out
 
+    # Save only the shortlisted stocks (skipped when the dashboard imports this file)
+    if __name__ == "__main__":
+        out_path = os.path.join(BASE_DIR, "shortlist", "hourly",
+                                f"shortlisted_{indices}-{starttime.strftime('%Y-%m-%d-%H-%M')}.csv")
+        dlydf_out.to_csv(out_path, index=False)
+        print(f"Saved {len(dlydf_out)} shortlisted stocks to {out_path}")
+
     #print(dlydf_out.head(10))
     print("\n")
 fno_df = results.get("fno", pd.DataFrame()) 
@@ -188,7 +212,6 @@ print("****************** Task Completed! *********************")
 for idx, df in results.items():
     print(f"Total shortlisted stock for Index {idx}: {df.shape[0]} for compare value {comparevalue}")
     #print (df.head(10))
-ot_conn.close()
 
 print("\2\n"+" ******************  Task Completed! ********************* ")
 endtime = datetime.now()
