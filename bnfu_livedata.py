@@ -1,7 +1,7 @@
 import requests
 import time
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os
 from datetime import datetime
 from requests.adapters import HTTPAdapter
@@ -12,8 +12,6 @@ from config import BASE_DIR_db  # machine-specific paths, see config.py
 starttime = datetime.now()
 print("\n****************** Script run started at ...", starttime)
 
-db_path = os.path.join(BASE_DIR_db, 'fnolivedata.db')
-conn = sqlite3.connect(db_path)
 
 current_date = starttime.strftime('%Y-%m-%d')
 main_url = 'https://www.nseindia.in'
@@ -66,9 +64,9 @@ reqcol = ['underlying', 'Date', 'Fetchtime','instrumentType', 'contract',
 
 df = df[[c for c in reqcol if c in df.columns]]
 
-# Save to SQL table
+# Save to PostgreSQL
 table_name = "nbfu_live"
-df.to_sql(table_name, conn, if_exists='append', index=False)
+pgstore.save(df, table_name)
 
 endtime = datetime.now()
 elapsed = endtime - starttime
@@ -76,7 +74,6 @@ total_seconds = elapsed.total_seconds()
 minutes = int(total_seconds // 60)
 seconds = int(total_seconds % 60)
 milliseconds = int((total_seconds - int(total_seconds)) * 1000)
-conn.close()
 print(f"The time taken to complete the task is {minutes}:{seconds:02d}.{milliseconds:03d}")
 print(df.head())
 

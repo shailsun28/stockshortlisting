@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import date
 import altair as alt
 import numpy as np
@@ -105,9 +105,8 @@ def valuechange(df):
     ]
     return df[[c for c in keep if c in df.columns]]
 
-def load_sql(db_path, table, query):
-    with sqlite3.connect(db_path) as conn:
-        return pd.read_sql_query(query, conn)
+def load_sql(table, query):
+    return pgstore.read(table, query)
 
 def parse_time(df, fmt):
     if 'Time' in df.columns and 'Date' in df.columns:
@@ -183,11 +182,9 @@ num_days = st.sidebar.slider("Number of days to show", min_value=1, max_value=90
 # -----------------------------
 # Load Index Snapshots (written by allindices_adv.py)
 # -----------------------------
-idx_path = os.path.join(BASE_DIR_db, 'allindices_adv.db')
 
 idx_all = parse_time(
     load_sql(
-        idx_path,
         'indices_adv',
         f"""
         SELECT *
@@ -221,19 +218,17 @@ tables = {
                     'Valchg%','Volchg%','Orderchg_lac','Orderchg%','Trdnochg%','Totavg']
 }
 
-db_path = os.path.join(BASE_DIR_db, "allturnover.db")
 
 results = {
     t: diffprocess(
         parse_time(
             load_sql(
-                db_path,
                 t,
                 f"""
                 SELECT *
-                FROM '{t}'
+                FROM {t}
                 WHERE Date IN (
-                    SELECT DISTINCT Date FROM '{t}' ORDER BY Date DESC LIMIT {num_days}
+                    SELECT DISTINCT Date FROM {t} ORDER BY Date DESC LIMIT {num_days}
                 )
                 ORDER BY Date DESC
                 """),

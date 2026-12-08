@@ -2,33 +2,23 @@ import requests
 import pandas as pd
 import io, zipfile
 from datetime import datetime, timedelta
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os 
 import re
 
 from config import BASE_DIR_db  # machine-specific paths, see config.py
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
-# Connect to SQLite
-conn = sqlite3.connect(db_path)
-
-# Get list of all tables
-tables = pd.read_sql("SELECT name FROM sqlite_master WHERE type='table';", conn)
-table_names = tables['name'].tolist()
+table_names = ['fii', 'fnototal', 'fuidx', 'fustk', 'participant_oi', 'participant_vol']
 
 # Dictionary to hold DataFrames
 dfs = {}
-
 for name in table_names:
     try:
-        query = f'SELECT * FROM "{name}" ORDER BY Date DESC'
-        df = pd.read_sql_query(query, conn)
-        dfs[name] = df
-        print(f"Loaded table: {name}, rows: {len(df)}")
+        dfs[name] = pgstore.read(name, f'SELECT * FROM "{name}" ORDER BY date DESC')
+        dfs[name] = dfs[name].rename(columns={'date': 'Date'})
     except Exception as e:
         print(f"Skipped table {name} due to error: {e}")
 
-conn.close()
 fii = dfs['fii']
 fno = dfs['fnototal']
 fuidx = dfs['fuidx']

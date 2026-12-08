@@ -1,23 +1,19 @@
 import pandas as pd
 from datetime import datetime
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os 
 
 print("The Task start at ", datetime.now())
 
 from config import BASE_DIR_db  # machine-specific paths, see config.py
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 # --- Load all tables into dictionary ---
-with sqlite3.connect(db_path) as conn:
-    tables = pd.read_sql("SELECT name FROM sqlite_master WHERE type='table';", conn)
-    dfs = {}
-    for name in tables['name']:
-        df = pd.read_sql_query(f'SELECT * FROM "{name}" ORDER BY Date DESC', conn)
-        df = df.drop_duplicates()
-        #df['Date'] = pd.to_datetime(df['Date'])
-        df['Date'] = pd.to_datetime(df['Date'], format='mixed')
-        dfs[name] = df
+dfs = {}
+for name in ['fii', 'fnototal', 'fuidx', 'fustk', 'participant_oi', 'participant_vol']:
+    df = pgstore.read(name, f'SELECT * FROM "{name}" ORDER BY date DESC')
+    df = df.drop_duplicates()
+    df['Date'] = pd.to_datetime(df['Date'], format='mixed')
+    dfs[name] = df
 
 # Unpack
 fii, fno, fuidx, fustk, oi, vol = dfs['fii'], dfs['fnototal'], dfs['fuidx'], dfs['fustk'], dfs['participant_oi'], dfs['participant_vol']
@@ -132,10 +128,8 @@ vol_fnostock_pct['fustocknet'] = vol_fnostock_pct['fustocklng_pct'] - vol_fnosto
 vol_fnostock_pct['opstocknet'] = vol_fnostock_pct['opstocklng_pct'] - vol_fnostock_pct['opstocksht_pct']
 
 
-with sqlite3.connect(db_path) as conn:
-    oi_fnoidx_pct.to_sql('fnoidx_pct_oi', conn, if_exists='replace', index=False)
-    vol_fnoidx_pct.to_sql('fnoidx_pct_vol', conn, if_exists='replace', index=False)
-    oi_fnostock_pct.to_sql('fnostk_pct_oi', conn, if_exists='replace', index=False)
-    vol_fnostock_pct.to_sql('fnostk_pct_vol', conn, if_exists='replace', index=False)
-    conn.commit()
+pgstore.save(oi_fnoidx_pct, 'fnoidx_pct_oi', replace=True)
+pgstore.save(vol_fnoidx_pct, 'fnoidx_pct_vol', replace=True)
+pgstore.save(oi_fnostock_pct, 'fnostk_pct_oi', replace=True)
+pgstore.save(vol_fnostock_pct, 'fnostk_pct_vol', replace=True)
 print("The Task Completed Successfully at ", datetime.now())

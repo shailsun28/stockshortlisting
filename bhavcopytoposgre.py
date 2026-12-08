@@ -17,17 +17,19 @@ HOST = "127.0.0.1" if socket.gethostname() == "finvm1" else "4.188.224.16"
 
 
 def get_db_password() -> str:
-    """Read DB_PASSWORD from the environment, else from .env next to this script."""
-    password = os.environ.get("DB_PASSWORD")
+    """Read PG_PASS (or DB_PASSWORD) from the environment, else from .env next to this script."""
+    names = ("PG_PASS", "DB_PASSWORD")
     env_file = Path(__file__).resolve().parent / ".env"
-    if not password and env_file.exists():
+    values = {}
+    if env_file.exists():
         for line in env_file.read_text().splitlines():
             key, _, value = line.partition("=")
-            if key.strip() == "DB_PASSWORD":
-                password = value.strip()
-    if not password:
-        raise SystemExit(f"DB_PASSWORD is not set. Add it to {env_file}")
-    return password
+            values[key.strip()] = value.strip().strip("\"'")
+    for source in (os.environ, values):
+        for name in names:
+            if source.get(name):
+                return source[name]
+    raise SystemExit(f"PG_PASS is not set. Add it to {env_file}")
 
 
 DB_URL = URL.create(
@@ -42,9 +44,9 @@ engine = create_engine(DB_URL, pool_pre_ping=True)
 
 TABLE_NAME = "nsestock_t"
 
-# Date range: defaults to today (or set start_date = today - timedelta(days=5) to catch recent gaps)
+# Date range: look back 10 days so missed runs are filled (stored dates are skipped)
 today = date.today()
-start_date = today
+start_date = today - timedelta(days=10)
 end_date = today
 
 
@@ -58,14 +60,10 @@ def get_table_columns() -> list[str]:
 
 def get_existing_dates(date_col: str) -> set[date]:
     """Fetch all distinct dates already stored in PostgreSQL."""
-    try:
-        with engine.connect() as conn:
-            query = text(f'SELECT DISTINCT "{date_col}" FROM "{TABLE_NAME}"')
-            df_dates = pd.read_sql_query(query, conn)
-            return set(pd.to_datetime(df_dates[date_col]).dt.date)
-    except Exception as e:
-        print(f"Error querying existing dates from PostgreSQL: {e}")
-        return set()
+    with engine.connect() as conn:
+        query = text(f'SELECT DISTINCT "{date_col}" FROM "{TABLE_NAME}"')
+        df_dates = pd.read_sql_query(query, conn)
+    return set(pd.to_datetime(df_dates[date_col]).dt.date)
 
 
 def ensure_index(date_col: str, sym_col: str):

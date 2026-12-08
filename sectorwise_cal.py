@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np # Needed for np.nan in valuechange function
 import json
 from datetime import datetime
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os # To ensure the path exists
 
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
@@ -72,20 +72,20 @@ tables = [
     "CONSUMER_DURABLES", "OIL_GAS", "MIDSMALL_HEALTHCARE", "TOTAL_MARKET"
 ]
 
-idx_path = os.path.join(BASE_DIR_db, "allindices.db")
-cal_path = os.path.join(BASE_DIR_db, "sector_calulated.db")
-
-# 1. Read raw data into dictionary of DataFrames
+# 1. Read raw data (tables nifty_50, nifty_bank, ...) into a dictionary of DataFrames
 dfs = {}
-with sqlite3.connect(idx_path) as gconn:
-    for tab in tables:
-        # Use try-except in case a table doesn't exist
-        try:
-            query = f"SELECT * FROM '{tab}' ORDER BY Date DESC, Time DESC"
-            dfs[tab] = pd.read_sql_query(query, gconn)
-            print(f"Loaded raw data for table: {tab}")
-        except pd.io.sql.DatabaseError as e:
-            print(f"Error loading table {tab}: {e}")
+for tab in tables:
+    # Use try-except in case a table doesn't exist
+    try:
+        raw = f"nifty_{tab.lower()}"
+        df = pgstore.read(raw, f'SELECT * FROM "{raw}" ORDER BY date DESC, time DESC')
+        names = {"dayhigh": "dayHigh", "daylow": "dayLow", "lastprice": "lastPrice", "pchange": "pChange",
+                 "totaltradedvolume": "totalTradedVolume", "totaltradedvalue": "totalTradedValue"}
+        dfs[tab] = df.rename(columns=lambda c: names.get(c.lower(), c))
+        dfs[tab][["Date", "Time"]] = dfs[tab][["Date", "Time"]].astype(str)
+        print(f"Loaded raw data for table: {raw}")
+    except Exception as e:
+        print(f"Error loading table {tab}: {e}")
 
 # 2. Process data using the valuechange function
 # We can automate this processing using a dictionary comprehension for all tables
@@ -99,13 +99,10 @@ for tab_name, df in dfs.items():
         calculated_dfs[tab_name] = valuechange(df)
         print(f"Processed data for {tab_name}")
 
-# 3. Save the calculated DataFrames to the new database file
-# Ensure the directory for cal_path exists if necessary
-os.makedirs(os.path.dirname(cal_path), exist_ok=True)
+# 3. Add the calculated rows; earlier history in these tables is kept
+pgstore.KEYS.update({tab.lower(): ["symbol", "date", "time"] for tab in tables})
+for table_name, df_to_save in calculated_dfs.items():
+    pgstore.save(df_to_save, table_name)
+    print(f"Saved calculated data to new DB in table: {table_name}")
 
-with sqlite3.connect(cal_path) as cconn:
-    for table_name, df_to_save in calculated_dfs.items():
-        df_to_save.to_sql(table_name, cconn, if_exists='replace', index=False)
-        print(f"Saved calculated data to new DB in table: {table_name}")
-
-print(f"\nAll calculated data saved successfully to {cal_path}")
+print(f"\nAll calculated data saved successfully to PostgreSQL")

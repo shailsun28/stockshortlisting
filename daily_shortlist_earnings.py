@@ -8,7 +8,7 @@ Step 3: Add RsDt / RsDays to the shortlist and save it.
 """
 import os
 import sys
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta, datetime
@@ -60,11 +60,9 @@ def get_earning_dates(symbols):
     return earndf[['Stock', 'RsDt']]
 
 
-ta_conn = sqlite3.connect(os.path.join(BASE_DIR_db, "deliveryavg.db"))
-query = f'SELECT * from sma_vol where Date = "{today}"'
+query = "SELECT * FROM sma_vol WHERE date = :today"
 print(query)
-tadf = pd.read_sql_query(query, ta_conn)
-ta_conn.close()
+tadf = pgstore.read("sma_vol", query, today=str(today))
 
 for indices in indiceslist:
     print(f"fetching data for index {indices}  ......")

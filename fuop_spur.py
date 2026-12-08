@@ -3,7 +3,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import time
 import pandas as pd  # Ensure Pandas is installed
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os
 from datetime import datetime
 from typing import Any
@@ -13,8 +13,6 @@ starttime = datetime.now()
 print("\2\n"+ " ******************  Script run started  at ...   ", starttime)
 current_date = starttime.strftime('%Y-%m-%d')
 current_time = starttime.strftime('%H:%M')
-dbpath = os.path.join(BASE_DIR_db, "fuopspur.db")
-conn = sqlite3.connect(dbpath)
 #api_url = "https://www.nseindia.com/api/equity-stockIndices?index=NIFTY 50"
 
 
@@ -64,8 +62,7 @@ df = pd.json_normalize(jsondata['data'])
 
 df['Time'] = current_time
 df['Date'] = current_date
-df.to_sql('spur', conn, if_exists='append', index=False)
-conn.close()
+pgstore.save(df, 'spur')
 #bank = df[nfcolumns]
 endtime = datetime.now()
 elapsed = endtime - starttime

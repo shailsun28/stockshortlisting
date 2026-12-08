@@ -1,5 +1,5 @@
 import os
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -39,7 +39,6 @@ INDICES = {
 ADV_COLS = ["advance_symbol", "decline_symbol", "total_symbol"]
 IDX_COLS = ["last", "percChange", "high", "low", "previousClose", "timeVal", "value", "volume"]
 MAX_WORKERS = 4  # small, to stay under NSE's rate limits
-DB_PATH = os.path.join(BASE_DIR_db, "allindices_adv.db")
 TABLE = "indices_adv"
 
 
@@ -105,22 +104,11 @@ def main() -> pd.DataFrame:
 
 
 def save_to_db(df: pd.DataFrame) -> None:
-    """Appends the snapshot to SQLite, skipping rows already saved for the same Date/Time."""
+    """Saves the snapshot to PostgreSQL; a repeat of the same Date/Time replaces it."""
     if df.empty:
         print("Nothing to save")
         return
-    with sqlite3.connect(DB_PATH) as conn:
-        exists = conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (TABLE,)).fetchone()
-        if exists:
-            cols = {r[1] for r in conn.execute(f"PRAGMA table_info({TABLE})")}
-            for col in df.columns.difference(list(cols)):  # e.g. runtime, added later
-                conn.execute(f'ALTER TABLE {TABLE} ADD COLUMN "{col}" TEXT')
-            saved = pd.read_sql(f'SELECT "index", Date, Time FROM {TABLE}', conn)
-            df = df.merge(saved, on=["index", "Date", "Time"], how="left", indicator=True)
-            df = df[df.pop("_merge") == "left_only"]
-        df.to_sql(TABLE, conn, if_exists="append", index=False)
-    print(f"Saved {len(df)} rows to {DB_PATH} ({TABLE})")
+    print(f"Saved {pgstore.save(df, TABLE)} rows to PostgreSQL ({TABLE})")
 
 
 if __name__ == "__main__":

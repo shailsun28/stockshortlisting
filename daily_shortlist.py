@@ -1,5 +1,5 @@
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import date, timedelta, datetime
 import time
 import numpy as np
@@ -24,16 +24,14 @@ comparevalue = 2
 #indiceslist = ['niftybank']
 getdate = today.strftime("%Y-%b-%d")
 #tadb_path = "/Users/shail/Documents/Trading/market-turnover/db/TA_Stock.db"
-tadb_path = os.path.join(BASE_DIR_db,"deliveryavg.db")
 #conn = sqlite3.connect(db_path) #db connection to bhav copy
-ta_conn = sqlite3.connect(tadb_path) # db connection to TA db
 #query = f'SELECT * FROM sma_vol WHERE SYMBOL = "{line}" ORDER BY "DATE" DESC LIMIT 1'
 #query = 'SELECT * FROM sma_vol where DATE = "2025-02-01"'
 #query = f'SELECT * FROM sma_vol where DATE = "{today}"'
 #query = f'SELECT * FROM sma_vol WHERE Date = "{today}"'
-query = f'SELECT * from sma_vol where Date = "{today}"'
+query = "SELECT * FROM sma_vol WHERE date = :today"
 print (query)
-tadf = pd.read_sql_query(query, ta_conn)
+tadf = pgstore.read("sma_vol", query, today=str(today))
 #print (tadf.shape)
 
 earn_path = os.path.join(BASE_DIR,"resultdate","niftyallmarket_earnDate.csv")

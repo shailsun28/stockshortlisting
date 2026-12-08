@@ -2,13 +2,12 @@ import requests
 import pandas as pd
 import io, zipfile
 from datetime import datetime, timedelta
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os 
 import re
 
 print("The Task start at ", datetime.now())
 from config import BASE_DIR_db  # machine-specific paths, see config.py
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 # --- Column cleaning ---
 def clean_columns(df, date_str):
@@ -77,7 +76,6 @@ def df_from_zip(url):
     return dfs
 
 # --- Loop over last 9 months ---
-conn = sqlite3.connect(db_path)
 current_date = datetime.now()
 start_date = current_date - timedelta(days=270)
 
@@ -96,12 +94,12 @@ for day_offset in range((current_date - start_date).days + 1):
         oi_df = csv_from_url(oi_url)
         if oi_df is not None:
             oi_df = clean_columns(oi_df, db_date)
-            oi_df.to_sql("participant_oi", conn, if_exists="append", index=False)
+            pgstore.save(oi_df, "participant_oi")
 
         vol_df = csv_from_url(vol_url)
         if vol_df is not None:
             vol_df = clean_columns(vol_df, db_date)
-            vol_df.to_sql("participant_vol", conn, if_exists="append", index=False)
+            pgstore.save(vol_df, "participant_vol")
 
         dfs_dict = df_from_zip(zip_url)
         if dfs_dict:
@@ -114,20 +112,19 @@ for day_offset in range((current_date - start_date).days + 1):
                 # Drop Vol Futures rows
                 if 'product' in fo_df.columns:
                     fo_df = fo_df[~fo_df['product'].str.strip().str.lower().eq('vol futures')]
-                fo_df.to_sql("fnototal", conn, if_exists="append", index=False)
+                pgstore.save(fo_df, "fnototal")
 
             if futidx_key in dfs_dict:
                 futidx_df = clean_columns(dfs_dict[futidx_key], db_date)
-                futidx_df.to_sql("fuidx", conn, if_exists="append", index=False)
+                pgstore.save(futidx_df, "fuidx")
 
             if futstk_key in dfs_dict:
                 futstk_df = clean_columns(dfs_dict[futstk_key], db_date)
                 futstk_df = futstk_df.drop(columns=['sno'])
-                futstk_df.to_sql("fustk", conn, if_exists="append", index=False)
+                pgstore.save(futstk_df, "fustk")
 
         print(f"Finished {db_date}")
     except Exception as e:
         print(f"Skipped {db_date} due to error: {e}")
 
-conn.close()
-print(f"The Task Completed at {datetime.now()} and file saved to {db_path}")
+print(f"The Task Completed at {datetime.now()} and data saved to PostgreSQL")

@@ -1,13 +1,12 @@
 import pandas as pd
 import os
 import requests
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from pandas import json_normalize
 from datetime import datetime, timedelta
 
 # --- CONFIGURATION ---
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
-DB_PATH = os.path.join(BASE_DIR_db, "growth_nse_db.db")
 
 MAIN_URL = 'https://www.nseindia.com'
 HEADERS = {
@@ -92,8 +91,6 @@ if __name__ == "__main__":
     today_str = now.strftime('%Y-%m-%d') # e.g., '2026-Jan-08'
 
               
-    DB_PATH = os.path.join(BASE_DIR_db, "growth_nse_db.db")
-    conn = sqlite3.connect(DB_PATH)
     try:
         print(f"\n--- Processing {curr_mn} {curr_yr_long} ---")
         
@@ -103,8 +100,8 @@ if __name__ == "__main__":
         if not cm_today.empty:
             print(f"✓ Fetched {len(cm_today)} CM records.")
             # Save to DB logic here:
-            cm_today.to_sql('cm_growth', conn, if_exists='append', index=False)
-            #cmdata.to_sql('cm_growth', conn, if_exists='append', index=False)
+            pgstore.save(cm_today, 'cm_growth')
+            #pgstore.save(cmdata, 'cm_growth')
         else:
             print(f"! No CM data for {curr_mn}.")
 
@@ -117,13 +114,12 @@ if __name__ == "__main__":
         if not fnodata.empty:
             print(f"✓ Fetched {len(fno_today)} F&O records.")
             # Save to DB logic here:
-            #fnodata.to_sql('fno_growth', conn, if_exists='append', index=False)
-            fno_today.to_sql('fno_growth', conn, if_exists='append', index=False)
+            #pgstore.save(fnodata, 'fno_growth')
+            pgstore.save(fno_today, 'fno_growth')
         else:
             print(f"! No F&O data for {curr_mn}.")
 
     except Exception as e:
         print(f"Error processing {curr_mn}: {e}")
         #continue # Skip to next month if one fails
-    conn.close()
     print ("*** Successfully complete the Task ***")

@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import date, timedelta, datetime
 import time
 import altair as alt
@@ -21,15 +21,9 @@ from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.p
 
 def buysell_fno_func(stocklist):
     #db_path = "/Users/shail/Documents/Trading/market-turnover/db/eq_fu_buysell_qty.db"
-    db_path = os.path.join(BASE_DIR_db,"eq_fu_buysell_qty.db")
     todays_date = date.today()
     todays_date = todays_date - timedelta(days=2)
-    with sqlite3.connect(db_path) as tg_conn:
-        #tg_query = f'select * from fno where Date = "{todays_date}" order by Time desc'
-        #tg_query = "SELECT * FROM fno WHERE Date IN (SELECT MAX(Date) FROM fno GROUP BY Stock) ORDER BY Date DESC, Time DESC"
-        tg_query = "SELECT * FROM fno WHERE Date = (SELECT MAX(Date) FROM fno) ORDER BY Time DESC";
-        #tg_query = "SELECT * FROM fno WHERE Date IN (SELECT MAX(Date) FROM fno GROUP BY Stock) ORDER BY Date DESC, Time DESC"
-        tgdf = pd.read_sql_query(tg_query, tg_conn)
+    tgdf = pgstore.read("fno", "SELECT * FROM fno WHERE date = (SELECT MAX(date) FROM fno) ORDER BY time DESC")
 
     df_list = []
     numeric_cols = [
@@ -98,8 +92,6 @@ def calsmavalavg_func(stocks):
     """
     # Define the database path and establish the connection
     #db_path = "/Users/shail/Documents/Trading/market-turnover/db/fullbhavcopy.db"
-    db_path = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-    conn = sqlite3.connect(db_path)  # DB connection to bhav copy
 
     # Load 52-week high/low data
     highlow_path = os.path.join(BASE_DIR,"NiftyStocks" ,"52_wk_High_low.csv")
@@ -113,8 +105,7 @@ def calsmavalavg_func(stocks):
 
     for stock in stocks:
         stock = stock.strip()  # Remove any leading/trailing whitespace/newlines
-        query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC LIMIT 360"
-        hl_df = pd.read_sql_query(query, conn)
+        hl_df = pgstore.read("nsestock_t", "SELECT * FROM nsestock_t WHERE symbol = :symbol ORDER BY date DESC LIMIT 360", symbol=stock)
 
         hl_df['DELIV_QTY'] = hl_df['DELIV_QTY'].astype(float)
         hl_df.rename(columns={
@@ -177,7 +168,6 @@ def calsmavalavg_func(stocks):
     df = df[reorder_col]
 
     # Close the database connection
-    conn.close()
 
     return df
 

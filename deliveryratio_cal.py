@@ -1,5 +1,5 @@
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import datetime, date, timedelta
 import os 
 
@@ -10,12 +10,6 @@ starttime = datetime.now()
 print(f"The Task start at {starttime} Please wait .......")
 today = date.today()
 #today = today - timedelta(1)
-# Define database paths
-#DB_PATH = "/Users/shail/Documents/Trading/market-turnover/db/fullbhavcopy.db"
-DB_PATH = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-#TA_DB_PATH = "/Users/shail/Documents/Trading/market-turnover/db/deliveryavg.db"
-TA_DB_PATH = os.path.join(BASE_DIR_db, "deliveryavg.db")
-
 # Define the file containing stock symbols
 #INPUT_FILE = '/Users/shail/Documents/Trading/NiftyStocks/niftyallmarket_symbol'
 INPUT_FILE =  os.path.join(BASE_DIR, "NiftyStocks","niftyallmarket")
@@ -32,16 +26,10 @@ with open(INPUT_FILE, "r") as f:
     #stocks = [line.strip() for line in f.readlines() if line.strip()]
     stocks = [item.strip().replace("&", "%26") for item in f if item.strip()]
 
-# 2. Connect to the main database and load data for all relevant stocks
-# This single query is much faster than looping through symbols with individual queries
-conn = sqlite3.connect(DB_PATH)
-# Use a SQL IN clause to fetch data for all symbols in one go
-#query = f"SELECT * FROM nsestock_t WHERE SYMBOL IN ({','.join(['?']*len(stocks))}) ORDER BY Date DESC"
-query = f"SELECT * FROM nsestock_t ORDER BY Date DESC"
-full_df = pd.read_sql_query(query, conn)
-conn.close()
-
-
+# 2. Load recent history in one query (400 calendar days covers the 253-row lookback)
+full_df = pgstore.read(
+    "nsestock_t", "SELECT * FROM nsestock_t WHERE date >= :start ORDER BY date DESC",
+    start=str(today - timedelta(days=400)))
 
 # --- Data Processing and Optimization ---
 
@@ -103,15 +91,13 @@ reorder_col = ['Stock','Date', 'DlyRto_10', 'Pr_chg_%', 'HiPr', 'LTP', 'AvgPr', 
 processed_df = processed_df[reorder_col]
 # --- Data Export ---
 
-ta_conn = sqlite3.connect(TA_DB_PATH, timeout=10.0)
 # 'if_exists="replace"' drops the existing table and creates a new one
 todaydate_df = processed_df[processed_df['Date'] == str(today)]
-todaydate_df.to_sql('sma_vol', ta_conn, if_exists='append', index=False)
+pgstore.save(todaydate_df, 'sma_vol')
 #Below is to get save whole df after calculation delivery ration and volavg.
 #processed_df.to_sql('sma_vol', ta_conn, if_exists='replace', index=False) 
-ta_conn.close()
 
 # --- Summary ---
 endtime = datetime.now()
 print(f"The total time taken is {endtime - starttime} and completed at {endtime}")
-print(f"The output is stored at {TA_DB_PATH} and total rows are {processed_df.shape[0]}")
+print(f"The output is stored in PostgreSQL 'sma_vol' and total rows are {processed_df.shape[0]}")

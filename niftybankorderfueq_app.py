@@ -1,5 +1,5 @@
 import os
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import pandas as pd
 import streamlit as st
 import altair as alt
@@ -19,14 +19,11 @@ st_autorefresh = st_autorefresh(interval=60000, limit=None, key="refresh")
 
 def buysell_fno_func(stock: str):
     """
-    Process buy/sell FNO data for a single stock from niftybank.db/niftybank table.
+    Process buy/sell FNO data for a single stock from the niftybank table.
     """
-    db_path = os.path.join(BASE_DIR_db, "niftybank.db")
     todays_date = date.today()
-    with sqlite3.connect(db_path) as tg_conn:
-        tg_query = f"SELECT * FROM niftybank WHERE Stock = '{stock}' ORDER BY Date DESC, Time DESC"
-        #tg_query = f"SELECT * FROM niftybank WHERE Stock = '{stock}' ORDER BY Date DESC, Time DESC LIMIT 200"
-        tgdf = pd.read_sql_query(tg_query, tg_conn)
+    tgdf = pgstore.read("niftybank", "SELECT * FROM niftybank WHERE stock = :stock ORDER BY date DESC, time DESC",
+                        stock=stock)
 
     # Normalize Date
     tgdf['Date'] = pd.to_datetime(tgdf['Date'], errors='coerce').dt.date
@@ -83,8 +80,6 @@ def shortlist_func(stock: str):
     """
     Process bhavcopy + 52-week data for a single stock.
     """
-    db_path = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-    conn = sqlite3.connect(db_path)
 
     # Load 52-week high/low data
     hl_52w_path = os.path.join(BASE_DIR, "52weekhl", "52_wk_High_low.csv")
@@ -109,8 +104,7 @@ def shortlist_func(stock: str):
     df1.rename(columns=rename_map, inplace=True)
 
     #query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC "
-    query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC LIMIT 360"
-    hl_df = pd.read_sql_query(query, conn)
+    hl_df = pgstore.read("nsestock_t", "SELECT * FROM nsestock_t WHERE symbol = :symbol ORDER BY date DESC LIMIT 360", symbol=stock)
 
     hl_df['DELIV_QTY'] = hl_df['DELIV_QTY'].astype(float)
     hl_df.rename(columns=rename_map, inplace=True)
@@ -170,7 +164,6 @@ def shortlist_func(stock: str):
 
     hl_df = hl_df[newcol]
  
-    conn.close()
     return hl_df
 def fetch_nse_data(stock: str):
     """
@@ -235,9 +228,7 @@ def parse_time(df, fmt):
 # --- Sidebar selectors ---
 st.sidebar.header("Filter Options")
 
-with sqlite3.connect(os.path.join(BASE_DIR_db, "niftybank.db")) as conn:
-    #fno_df = pd.read_sql_query("SELECT DISTINCT Stock FROM niftybank ORDER BY Stock", conn)
-    fno_df = pd.read_sql_query("SELECT DISTINCT Stock FROM niftybank", conn)
+fno_df = pgstore.read("niftybank", "SELECT DISTINCT stock FROM niftybank")
 
 fno_stocks = fno_df['Stock'].unique() if not fno_df.empty else []
 

@@ -1,7 +1,7 @@
 #Getting  Daily Index and sectors snapshot for multiple dates or ranges
 import requests
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import io
 from datetime import date, timedelta, datetime
 import os
@@ -10,8 +10,6 @@ starttime = datetime.now()
 print("\2\n"+ " ******************  Script run started  at ...   ", starttime)
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
-idx_path =  os.path.join(BASE_DIR_db, "idx_snapshot.db")
-conn = sqlite3.connect(idx_path)
 
 # List of indices
 indices = [
@@ -65,13 +63,12 @@ if df is not None:  # ✅ Check if df is valid before saving
     #df['Date'] = pd.to_datetime(df['Date'])
     df['Date'] = pd.to_datetime(df['Date'], format='%d-%m-%Y')  # Example format
     df['Date'] = df['Date'].dt.strftime('%Y-%m-%d')
-    df.to_sql('idxsnapshot', conn, if_exists='append', index=False)
+    pgstore.save(df, 'idxsnapshot')
     print("Data loaded successfully for date:", current_date)
     #else:
     #    print(f"⚠️ Skipping {current_date.strftime('%d-%m-%Y')} due to missing data.")
-    #df.to_sql('idxsnapshot', conn, if_exists='append', index=False)
+    #pgstore.save(df, 'idxsnapshot')
     #print("DataFrame loaded successfully! for date ", current_date)
 # Display the combined DataFrame
-conn.close()
 endtime = datetime.now()
 print (f"The script completed successfully at {endtime} and time taken {endtime - starttime}", )

@@ -2,7 +2,7 @@ import numpy as np
 import requests
 import pandas as pd
 from datetime import datetime, timedelta
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os
 import io  # Required for in-memory processing
 
@@ -11,7 +11,6 @@ from config import BASE_DIR_db  # machine-specific paths, see config.py
 current_date = datetime.now()
 print("The script started at ", current_date)
 
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 def get_df_from_url(url):
     main_url = 'https://www.nseindia.com/all-reports'
@@ -56,7 +55,6 @@ def clean_fii_data(df, date_str):
 
 # --- Loop over last 9 months ---
 start_date = current_date - timedelta(days=290)  # ~9 months
-conn = sqlite3.connect(db_path)
 
 for day_offset in range((current_date - start_date).days + 1):
     download_date = start_date + timedelta(days=day_offset)
@@ -70,11 +68,10 @@ for day_offset in range((current_date - start_date).days + 1):
         final_df = clean_fii_data(raw_df, db_date)   # pass YYYY-MM-DD here
         if final_df is not None and not final_df.empty:
             # ✅ no need for .strftime() on the Series
-            final_df.to_sql('fii', conn, if_exists='append', index=False)
+            pgstore.save(final_df, 'fii')
             print(f"Saved FII data for {db_date}, rows: {len(final_df)}")
         else:
             print(f"No data for {db_date}")
     except Exception as e:
         print(f"Skipped {db_date} due to error: {e}")
-conn.close()
 print("The script Completed at ", datetime.now())

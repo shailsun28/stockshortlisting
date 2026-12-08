@@ -1,22 +1,18 @@
 import pandas as pd
 from datetime import datetime
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os 
 
 print("The Task start at ", datetime.now())
 
 from config import BASE_DIR_db  # machine-specific paths, see config.py
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 # --- Load all tables into dictionary ---
-with sqlite3.connect(db_path) as conn:
-    tables = pd.read_sql("SELECT name FROM sqlite_master WHERE type='table';", conn)
-    dfs = {}
-    for name in tables['name']:
-        df = pd.read_sql_query(f'SELECT * FROM "{name}" ORDER BY Date DESC', conn)
-        # Remove duplicates (keep first occurrence)
-        df = df.drop_duplicates()
-        dfs[name] = df
+dfs = {}
+for name in ['fii', 'fnototal', 'fuidx', 'fustk', 'participant_oi', 'participant_vol']:
+    df = pgstore.read(name, f'SELECT * FROM "{name}" ORDER BY date DESC')
+    df = df.drop_duplicates()
+    dfs[name] = df
 
 # Unpack
 fii, fno, fuidx, fustk, oi, vol = dfs['fii'], dfs['fnototal'], dfs['fuidx'], dfs['fustk'], dfs['participant_oi'], dfs['participant_vol']
@@ -99,9 +95,7 @@ fuidx_pct_vol = fuidx_pct_vol[volcol].drop_duplicates()
 opidx_pct_oi = opidx_pct_oi[opcol].drop_duplicates()
 
 # --- Save back to DB ---
-with sqlite3.connect(db_path) as conn:
-    fuidx_pct_vol.to_sql('fuidx_pct_vol', conn, if_exists='replace', index=False)
-    opidx_pct_oi.to_sql('opidx_pct_oi', conn, if_exists='replace', index=False)
-    conn.commit()
+pgstore.save(fuidx_pct_vol, 'fuidx_pct_vol', replace=True)
+pgstore.save(opidx_pct_oi, 'opidx_pct_oi', replace=True)
 
 print("The Task Completed at ", datetime.now())

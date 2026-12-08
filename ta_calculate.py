@@ -1,5 +1,5 @@
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import date, timedelta, datetime
 import os
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
@@ -8,15 +8,6 @@ starttime = datetime.now()
 print(f"Caculating Simple Moving Average and Volume and Value change, Please wait .......")
 today = date.today()
 #oday = today - timedelta(1)
-db_path = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-conn = sqlite3.connect(db_path) #db connection to bhav copy
-
-# Technicals calculated database path and connection
-tadb_path = os.path.join(BASE_DIR_db, "TA_Stock.db")
-ta_conn = sqlite3.connect(tadb_path, timeout=10.0) # db connection to TA db
-#query = "SELECT * FROM nsestock_t"
-#eqdf1 = pd.read_sql_query(query, conn)
-#conn.close()
 
 # 52w high log file
 df1 = pd.read_csv(os.path.join(BASE_DIR, "52weekhl", "52_wk_High_low.csv"))
@@ -37,11 +28,10 @@ for stock in stocks:
     stock = stock.strip()  # Remove any leading/trailing whitespace/newlines
     #print(stock)
     #query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}'"
-    query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC LIMIT 253"
+    hl_df = pgstore.read("nsestock_t", "SELECT * FROM nsestock_t WHERE symbol = :symbol ORDER BY date DESC LIMIT 253", symbol=stock)
     #query = f"SELECT * FROM nsestock_t WHERE SYMBOL = 'INFY'"
     # query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' LIMIT 253"
     #print(query)
-    hl_df = pd.read_sql_query(query, conn)
     #conn.close()
     #hl_df = eqdf1[eqdf1['SYMBOL']== stock].head(253)
     #hl_df = tadf[tadf['SYMBOL'] == stock].copy()  # Using copy to avoid SettingWithCopyWarning
@@ -92,13 +82,12 @@ reorder_col = ['Stock', 'Date','DlyRto_10','Pr_chg_%','VolRto_10', 'LTP', 'AvgPr
 df = df[reorder_col]
 dfn = df[df['Date'] == str(today)]
 #dfn.to_sql('sma_vol', ta_conn, if_exists='append', index=False)
-df.to_sql('sma_vol', ta_conn, if_exists='replace', index=False)
+# Its own table: replacing 'sma_vol' would wipe the delivery history
+pgstore.save(df, 'ta_sma_vol', replace=True)
 # Write updated DataFrame back to the table in the database
 #updated_df.to_sql('sma_vol', conn, if_exists='replace', index=False)
-conn.close()
-ta_conn.close()
 endtime = datetime.now()
 print(f"The total time taken is {endtime - starttime} and completed at {endtime}")
 print("\2\n")
-print(f"The output is stored at {tadb_path} and total rows are {df.shape[0]}")
+print(f"The output is stored in PostgreSQL 'ta_sma_vol' and total rows are {df.shape[0]}")
 

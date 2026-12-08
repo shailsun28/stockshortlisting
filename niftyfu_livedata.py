@@ -3,7 +3,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import time
 import pandas as pd  # Ensure Pandas is installed
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os
 from datetime import datetime
 from typing import Any
@@ -12,8 +12,6 @@ from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.p
 starttime = datetime.now()
 print("\n****************** Script run started at ...", starttime)
 
-db_path = os.path.join(BASE_DIR_db, 'fnolivedata.db')
-conn = sqlite3.connect(db_path)
 
 current_date = starttime.strftime('%Y-%m-%d')
 current_time = starttime.strftime('%H:%M')
@@ -73,10 +71,9 @@ reqcol = ['underlying', 'Date', 'Fetchtime','instrumentType', 'contract',
           'openInterest', 'noOfTrades', 'Time']
 dfnew = df[reqcol]
 
-# Save to SQL table
+# Save to PostgreSQL
 table_name = "niftyfu_live"
-dfnew.to_sql(table_name, conn, if_exists='append', index=False)
-conn.close()
+pgstore.save(dfnew, table_name)
 endtime = datetime.now()
 elapsed = endtime - starttime
 total_seconds = elapsed.total_seconds()

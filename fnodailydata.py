@@ -2,7 +2,7 @@ import requests
 import pandas as pd
 import io, zipfile
 from datetime import datetime, timedelta
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os 
 import re
 #https://www.nseindia.com/api/daily-reports?key=FO
@@ -13,7 +13,6 @@ download_date = current_date
 #download_date = current_date - timedelta(1)
 
 print (f' Getting daily reports for date {download_date}')
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 url_date = download_date.strftime('%d%m%Y')   # for URL
 db_date = download_date.strftime('%Y-%m-%d')    # for DB storage
@@ -158,16 +157,14 @@ fuidx_val['OI_eod_val_cr'] = round(fuidx_val['OIqtyasatendoftradinghrs']*fuidx_v
 reorder = ['Date', 'symbol', 'ValPerQty', 'noofconsTrd', 'TrdQty','OIqtyasatendoftradinghrs', 'totTrdvalrsincrs', 'OI_eod_val_cr']
 fuidx_val = fuidx_val[reorder]
 ####
-# Connect to SQLite
-conn = sqlite3.connect(db_path)
 
 # Save the two single CSV DataFrames
 if oi_df is not None:
-    oi_df.to_sql("participant_oi", conn, if_exists="append", index=False)
+    pgstore.save(oi_df, "participant_oi")
     print("Saved oi_df -> participant_oi")
 
 if vol_df is not None:
-    vol_df.to_sql("participant_vol", conn, if_exists="append", index=False)
+    pgstore.save(vol_df, "participant_vol")
     print("Saved vol_df -> participant_vol")
 
 # Remove rows where product == 'Vol Futures'
@@ -176,12 +173,11 @@ if vol_df is not None:
 fo_df = fo_df[~fo_df['product'].str.strip().str.lower().eq('vol futures')]
 
 # Save each extracted CSV from the ZIP into its own table
-fo_df.to_sql("fnototal", conn, if_exists="append", index=False)
-#futidx_df.to_sql("fuidx", conn, if_exists="append", index=False)
-fuidx_val.to_sql("fuidx", conn, if_exists="append", index=False)
+pgstore.save(fo_df, "fnototal")
+#pgstore.save(futidx_df, "fuidx")
+pgstore.save(fuidx_val, "fuidx")
 futstk_df = futstk_df.drop(columns=['sno'])
-futstk_df.to_sql("fustk", conn, if_exists="append", index=False)
+pgstore.save(futstk_df, "fustk")
 
 # Close connection
-conn.close()
-print (f"The Task Completed at  {datetime.now()} and file save to {db_path} ")
+print (f"The Task Completed at  {datetime.now()} and data saved to PostgreSQL ")

@@ -1,5 +1,5 @@
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from jugaad_data.nse import full_bhavcopy_save
 from datetime import date, timedelta, datetime
 import os
@@ -11,7 +11,6 @@ warnings.filterwarnings("ignore")
 
 # Database path
 #db_path = "/Users/shail/Documents/Trading/market-turnover/db/fullbhavcopy.db"
-db_path =os.path.join(BASE_DIR_db,"fullbhavcopy.db")
 
 # Download folder
 #download_folder = "/Users/shail/Documents/Trading/bhavtest"
@@ -26,21 +25,16 @@ end_date = today
 
 # Get max date from the database
 def get_max_date_in_db():
-    conn = sqlite3.connect(db_path)
     try:
-        query = "SELECT MAX(DATE) AS max_date FROM nsestock_t"
-        result = pd.read_sql_query(query, conn)
+        result = pgstore.read("nsestock_t", "SELECT MAX(date) AS max_date FROM nsestock_t")
         max_date = result.iloc[0, 0]
         return pd.to_datetime(max_date).date() if max_date else None
     except Exception as e:
         print(f"Error querying max date from database: {e}")
         return None
-    finally:
-        conn.close()
 
 # Function to download, process, and save data for a specific date
 def process_date(current_date):
-    conn = None
     try:
         # Download the Bhavcopy
         file_path = full_bhavcopy_save(current_date, download_folder)
@@ -56,21 +50,11 @@ def process_date(current_date):
         eqdf.sort_values(by=['DATE'], ascending=False, inplace=True)
         print(f"eqdf shape {eqdf.shape}")
         
-        # Connect to the database and read the existing data
-        conn = sqlite3.connect(db_path)
-        existing_data = pd.read_sql_query("SELECT * FROM nsestock_t", conn)
-        
-        # Concatenate the new data at the top
-        updated_data = pd.concat([eqdf, existing_data], ignore_index=True)
-        
-        # Replace the existing table with the updated data
-        updated_data.to_sql('nsestock_t', conn, if_exists='replace', index=False)
-        print(f"Data for {current_date} added to the top of the database successfully.")
+        pgstore.save(eqdf, "nsestock_t")
+        print(f"Data for {current_date} added to the database successfully.")
+
     except Exception as e:
         print(f"Error processing data for {current_date}: {e}")
-    finally:
-        if conn is not None:
-            conn.close()
 
 # Main logic for iterating through the date range
 max_date_in_db = get_max_date_in_db()

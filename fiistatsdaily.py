@@ -2,13 +2,12 @@ import numpy as np
 import requests
 import pandas as pd
 from datetime import datetime, timedelta
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os
 import io  # Required for in-memory processing
 
 # Configuration
 from config import BASE_DIR_db  # machine-specific paths, see config.py
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
 def get_df_from_url(url):
     main_url = 'https://www.nseindia.com/all-reports'
@@ -63,7 +62,6 @@ url = f'https://nsearchives.nseindia.com/content/fo/fii_stats_{url_date}.xls'
 print (f"getting fii data for {url_date} and the fetching url is {url}")
 
 print("The script started at ", datetime.now())
-conn = sqlite3.connect(db_path)
 
 try:
     raw_df = get_df_from_url(url)
@@ -73,12 +71,11 @@ try:
         final_df['Netcon'] = final_df['Buy_Contracts'] - final_df['Sell_Contracts']
         reorder_col = ['Date', 'Product', 'Buy_Amt_Cr', 'Sell_Amt_Cr', 'NetAmt_cr', 'Buy_Contracts','Sell_Contracts', 'Netcon', 'OI_Contracts', 'OI_Amt_Cr']
         final_df = final_df[reorder_col]
-        final_df.to_sql('fii', conn, if_exists='append', index=False)
+        pgstore.save(final_df, 'fii')
         print(f"Saved FII data for {db_date}, rows: {len(final_df)}")
     else:
         print(f"No data for {db_date}")
 except Exception as e:
     print(f"Skipped {db_date} due to error: {e}")
 
-conn.close()
 print("The script Completed at ", datetime.now())

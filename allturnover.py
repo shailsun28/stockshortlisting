@@ -1,7 +1,7 @@
 from datetime import datetime
 import requests
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import os
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
@@ -15,8 +15,6 @@ print("\2\n"+ " ******************  Script run started  at ...   ", starttime)
 #conn.commit()
 ######
 # Setup database connection
-db_path = os.path.join(BASE_DIR_db, "allturnover.db")
-conn = sqlite3.connect(db_path)
 
 #filepath = "/Users/shail/Documents/Trading/market-turnover"
 #json_url = "https://www.nseindia.com/api/market-turnover-popup"
@@ -97,9 +95,9 @@ try:
     gt = gt[gtcol]
     df = pd.concat([gt.reset_index(drop=True), df2.reset_index(drop=True)], axis=1)
     #totdf.to_csv(os.path.join(filepath, "grand-total.csv"), index=False, mode='a', header=False)
-    df.to_sql('grand_total', conn, if_exists='append', index=False)
-    cm.to_sql('cm_total', conn, if_exists='append', index=False)
-    fno.to_sql('fno_total', conn, if_exists='append', index=False)
+    pgstore.save(df, 'grand_total')
+    pgstore.save(cm, 'cm_total')
+    pgstore.save(fno, 'fno_total')
 
 
 
@@ -109,6 +107,5 @@ except requests.exceptions.RequestException as e:
 except Exception as e:
     print (f"Error fetching data: {e}")
     #logging.error(f"An unexpected error occurred: {e}", exc_info=True)
-conn.close()
 endtime = datetime.now()
 print ("The script completed successfully at ", endtime)

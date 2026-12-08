@@ -1,32 +1,29 @@
 import streamlit as st
-import sqlite3
-import pandas as pd
 import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pgstore  # PostgreSQL 'marketdata' tables
+import pandas as pd
 import altair as alt
 
 # --- Page config for full-width layout ---
 st.set_page_config(layout="wide")
 
-BASE_DIR_db = os.environ.get("STOCK_DB_DIR", os.path.join(os.path.expanduser("~"), "db"))  # same rule as ../config.py
-db_path = os.path.join(BASE_DIR_db, "fnodailydata.db")
 
-# Connect to SQLite
-conn = sqlite3.connect(db_path)
-tables = pd.read_sql("SELECT name FROM sqlite_master WHERE type='table';", conn)
-table_names = tables['name'].tolist()
+table_names = ['fii', 'fnototal', 'fuidx', 'fustk', 'participant_oi', 'participant_vol']
+table_names += [t for t in pgstore.table_names() if '_pct_' in t]
 
+# Dictionary to hold DataFrames
 dfs = {}
 for name in table_names:
     try:
-        query = f'SELECT * FROM "{name}" ORDER BY Date DESC'
-        df = pd.read_sql_query(query, conn)
-        dfs[name] = df
+        dfs[name] = pgstore.read(name, f'SELECT * FROM "{name}" ORDER BY date DESC')
+        dfs[name] = dfs[name].rename(columns={'date': 'Date'})
     except Exception as e:
         st.warning(f"Skipped table {name} due to error: {e}")
-conn.close()
 
 # --- Streamlit UI ---
-st.title("SQLite Table Viewer and Bar Graphs")
+st.title("PostgreSQL Table Viewer and Bar Graphs")
 
 st.sidebar.header("Filters")
 selected_table = st.sidebar.selectbox("Choose a table:", table_names)

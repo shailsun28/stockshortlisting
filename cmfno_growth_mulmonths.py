@@ -1,13 +1,12 @@
 import pandas as pd
 import os
 import requests
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from pandas import json_normalize
 from datetime import datetime
 
 # --- CONFIGURATION ---
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
-DB_PATH = os.path.join(BASE_DIR_db, "growth_nse_db.db")
 #MAIN_URL = 'https://www.nseindia.com'
 MAIN_URL = 'https://www.nseindia.in'
 HEADERS = {
@@ -91,8 +90,6 @@ if __name__ == "__main__":
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]       
     #months = ["Feb"]
               
-    DB_PATH = os.path.join(BASE_DIR_db, "growth_nse_db.db")
-    conn = sqlite3.connect(DB_PATH)
     for month in months:
         print (month)
         try:
@@ -103,7 +100,7 @@ if __name__ == "__main__":
             if not cmdata.empty:
                 print(f"✓ Fetched {len(cmdata)} CM records.")
                 # Save to DB logic here:
-                cmdata.to_sql('cm_growth', conn, if_exists='append', index=False)
+                pgstore.save(cmdata, 'cm_growth')
             else:
                 print(f"! No CM data for {month}.")
 
@@ -112,11 +109,10 @@ if __name__ == "__main__":
             if not fnodata.empty:
                 print(f"✓ Fetched {len(fnodata)} F&O records.")
                 # Save to DB logic here:
-                fnodata.to_sql('fno_growth', conn, if_exists='append', index=False)
+                pgstore.save(fnodata, 'fno_growth')
             else:
                 print(f"! No F&O data for {month}.")
 
         except Exception as e:
             print(f"Error processing {month}: {e}")
             continue # Skip to next month if one fails
-    conn.close()

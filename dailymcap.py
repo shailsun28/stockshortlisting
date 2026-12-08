@@ -1,5 +1,5 @@
 import requests
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 import pandas as pd
 from datetime import datetime
 import os
@@ -7,8 +7,6 @@ import os
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
 print ("The task Started at  ", datetime.now())
-db_path =  os.path.join(BASE_DIR_db,"mcap.db")
-conn = sqlite3.connect(db_path)
 main_url = 'https://www.nseindia.com'
 api_url = f'https://www.nseindia.com/api/marketStatus'
 
@@ -44,9 +42,8 @@ date_format = '%d-%b-%Y'
 dfl['Date'] = pd.to_datetime(dfl['Date']).dt.strftime('%Y-%m-%d')
 #outfile = "/Users/shail/Documents/Trading/market-turnover/mcap.csv"
 # Add a timestamp to ensure you can sort by 'newest'
-dfl.to_sql('mcap', conn, if_exists='append', index=False)
+pgstore.save(dfl, 'mcap')
 #dfl.to_csv(outfile, mode = 'a', header = None,index=False)
 #df.to_csv(outfile, mode = 'a')
-conn.close()
-print (f"The Daily Market Cap and USD INR value downloaded and saved to mcap.db ", datetime.now())
+print (f"The Daily Market Cap and USD INR value downloaded and saved to PostgreSQL 'mcap' ", datetime.now())
 

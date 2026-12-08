@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import date
 import altair as alt
 import numpy as np
@@ -79,9 +79,8 @@ def valuechange(df):
             'Tvol','Tval','Chgavg','Tavgchg%','rto%','Totavg']
     return df[[c for c in keep if c in df.columns]]
 
-def load_sql(db_path, table, query):
-    with sqlite3.connect(db_path) as conn:
-        return pd.read_sql_query(query, conn)
+def load_sql(table, query):
+    return pgstore.read(table, query)
 
 def parse_time(df, fmt):
     if 'Time' in df.columns:
@@ -104,8 +103,7 @@ def plot_charts(df, label, chart_specs):
 # -----------------------------
 # Load Index Snapshots (written by allindices_adv.py)
 # -----------------------------
-idx_path = os.path.join(BASE_DIR_db, 'allindices_adv.db')
-idx_all = load_sql(idx_path, 'indices_adv',
+idx_all = load_sql('indices_adv',
                    f"SELECT * FROM indices_adv WHERE Date='{TODAY}' ORDER BY Time DESC")
 index_dataframes = {name: valuechange(group)
                     for name, group in idx_all.groupby('index', sort=False)}
@@ -123,9 +121,8 @@ tables = {
                     'oival_lac','Trdnochg','averageTrade','noOfOrders','Ttrd','Unchg',
                     'Valchg%','Volchg%','Orderchg_lac','Orderchg%','Trdnochg%','Totavg']
 }
-db_path = os.path.join(BASE_DIR_db, "allturnover.db")
 
-results = {t: diffprocess(load_sql(db_path, t, f"SELECT * FROM '{t}' WHERE Date='{TODAY}' ORDER BY Time DESC"))[cols]
+results = {t: diffprocess(load_sql(t, f"SELECT * FROM {t} WHERE Date='{TODAY}' ORDER BY Time DESC"))[cols]
            for t, cols in tables.items()}
 turnover_dataframes = {"CM": results['cm_total'], "FNO": results['fno_total'], "GT": results['grand_total']}
 

@@ -3,7 +3,7 @@ import time
 import json
 import requests
 import pandas as pd
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import datetime
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
@@ -110,11 +110,10 @@ def fetch_stock_data(stock: str):
         print(f"An error occurred for {stock}: {e}")
         return [stock] + [None] * 19
 
-def process_file(filepath, filename, db_path):
+def process_file(filepath, filename):
     """
-    Process stock data file and store results in SQLite.
+    Process stock data file and store results in PostgreSQL.
     """
-    conn = sqlite3.connect(db_path)
 
     # Read stock symbols
     with open(filepath, 'r') as file:
@@ -137,11 +136,10 @@ def process_file(filepath, filename, db_path):
     #df['%Prchg_fu'] = round(df['%Prchg_fu'])
     #df['%Prchg_eq'] = pd.to_numeric(df['%Prchg_eq']).round(2)
     df['%Prchg_fu'] = pd.to_numeric(df['%Prchg_fu'], errors='coerce').astype(float).round(2)
-    # Write to SQLite
+    # Write to PostgreSQL
     df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
     df = df.drop_duplicates(subset=['Stock', 'Date', 'Time'])
-    df.to_sql(filename, conn, if_exists='append', index=False)
-    conn.close()
+    pgstore.save(df, filename)
     return df
 
 if __name__ == "__main__":
@@ -149,13 +147,12 @@ if __name__ == "__main__":
     print(f"* Task started at {starttime} *****")
     #base_dir = "/Users/shail/Documents/Trading/NiftyStocks/"
     #db_path = "/Users/shail/Documents/Trading/market-turnover/db/eq_fu_buysell_qty.db"
-    db_path = os.path.join(BASE_DIR_db, "niftybank.db")
     files_to_process = ["niftybank"]
 
     for filename in files_to_process:
         filepath = os.path.join(BASE_DIR,"NiftyStocks",filename)
         if os.path.exists(filepath):
-            process_file(filepath, filename, db_path)
+            process_file(filepath, filename)
         else:
             print(f"File not found: {filepath}")
     print(f"***** Script completed successfully *****")

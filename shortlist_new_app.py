@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import datetime, date
 import time
 import altair as alt
@@ -18,11 +18,8 @@ def buysell_fno_func(stock: str):
     """
     Process buy/sell FNO data for a single stock.
     """
-    db_path = os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")
     todays_date = date.today()
-    with sqlite3.connect(db_path) as tg_conn:
-        tg_query = f'SELECT * FROM fno WHERE Date = "{todays_date}" ORDER BY Time DESC'
-        tgdf = pd.read_sql_query(tg_query, tg_conn)
+    tgdf = pgstore.read("fno", "SELECT * FROM fno WHERE date = :today ORDER BY time DESC", today=str(todays_date))
 
     alldf = tgdf[tgdf['Stock'] == stock].sort_values(by=['Time'], ascending=False).reset_index(drop=True)
     if alldf.empty:
@@ -68,15 +65,12 @@ def shortlist_func(stock: str):
     """
     Process bhavcopy + 52-week data for a single stock.
     """
-    db_path = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-    conn = sqlite3.connect(db_path)
 
     hl_52w_path = os.path.join(BASE_DIR, "52weekhl", "52_wk_High_low.csv")
     df1 = pd.read_csv(hl_52w_path)
     df1.rename(columns={'Adjusted_52_Week_High': '52WH', 'Adjusted_52_Week_Low': '52WL'}, inplace=True)
 
-    query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC LIMIT 360"
-    hl_df = pd.read_sql_query(query, conn)
+    hl_df = pgstore.read("nsestock_t", "SELECT * FROM nsestock_t WHERE symbol = :symbol ORDER BY date DESC LIMIT 360", symbol=stock)
 
     hl_df['DELIV_QTY'] = hl_df['DELIV_QTY'].astype(float)
     hl_df.rename(columns={
@@ -117,7 +111,6 @@ def shortlist_func(stock: str):
         'VolAvg_50', 'ValAvg_50', 'VolAvg_21', 'ValAvg_21', 'VolAvg_10', 'ValAvg_10', 'VolAvg_5', 'ValAvg_5'
         ]
     #hl_df = hl_df[reorder_col]
-    conn.close()
     return hl_df
 
 def fetch_nse_data(stock: str):

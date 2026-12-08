@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-import sqlite3
+import pgstore  # PostgreSQL 'marketdata' tables
 from datetime import datetime, date
 import time
 import altair as alt
@@ -14,11 +14,6 @@ from requests.packages.urllib3.util.retry import Retry
 
 from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
 
-with sqlite3.connect(os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")) as conn:
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_fno_date_stock ON fno(Date, Stock);")
-
-with sqlite3.connect(os.path.join(BASE_DIR_db, "fullbhavcopy.db")) as conn:
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_nsestock_symbol_date ON nsestock_t(SYMBOL, Date);")
 # --- Page config for full-width layout ---
 st.set_page_config(layout="wide")
 @st.cache_data
@@ -26,12 +21,9 @@ def buysell_fno_func(stock: str):
     """
     Process buy/sell FNO data for a single stock.
     """
-    db_path = os.path.join(BASE_DIR_db, "eq_fu_buysell_qty.db")
     todays_date = date.today()
-    with sqlite3.connect(db_path) as tg_conn:
-        #tg_query = f'SELECT * FROM fno WHERE Date = "{todays_date}" ORDER BY Time DESC'
-        tg_query = f""" SELECT * FROM fno WHERE Date = "{todays_date}" AND Stock = "{stock}" ORDER BY Time DESC """
-        tgdf = pd.read_sql_query(tg_query, tg_conn)
+    tgdf = pgstore.read("fno", "SELECT * FROM fno WHERE date = :today AND stock = :stock ORDER BY time DESC",
+                        today=str(todays_date), stock=stock)
 
     alldf = tgdf[tgdf['Stock'] == stock].sort_values(by=['Time'], ascending=False).reset_index(drop=True)
     if alldf.empty:
@@ -84,8 +76,6 @@ def shortlist_func(stock: str):
     """
     Process bhavcopy + 52-week data for a single stock.
     """
-    db_path = os.path.join(BASE_DIR_db, "fullbhavcopy.db")
-    conn = sqlite3.connect(db_path)
 
     # Load 52-week high/low data
     hl_52w_path = os.path.join(BASE_DIR, "52weekhl", "52_wk_High_low.csv")
@@ -109,8 +99,7 @@ def shortlist_func(stock: str):
 
     df1.rename(columns=rename_map, inplace=True)
 
-    query = f"SELECT * FROM nsestock_t WHERE SYMBOL = '{stock}' ORDER BY Date DESC LIMIT 360"
-    hl_df = pd.read_sql_query(query, conn)
+    hl_df = pgstore.read("nsestock_t", "SELECT * FROM nsestock_t WHERE symbol = :symbol ORDER BY date DESC LIMIT 360", symbol=stock)
 
     hl_df['DELIV_QTY'] = hl_df['DELIV_QTY'].astype(float)
     hl_df.rename(columns=rename_map, inplace=True)
@@ -170,7 +159,6 @@ def shortlist_func(stock: str):
 
     hl_df = hl_df[newcol]
  
-    conn.close()
     return hl_df
 
 def fetch_nse_data(stock: str):
