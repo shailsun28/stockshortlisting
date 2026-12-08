@@ -36,7 +36,18 @@ except requests.exceptions.RequestException as e:
 
 finally:
     session.close()
-alllist = [data['marketcap']['timeStamp'],data['indicativenifty50']['finalClosingValue'], data['indicativenifty50']['perChange'], data['marketcap']['marketCapinTRDollars'], data['marketcap']['marketCapinLACCRRupeesFormatted'], data['marketcap']['marketCapinLACCRRupees'],data['marketState'][4]['last'],  data['marketState'][4]['expiryDate']]
+# Find entries by name: NSE adds and reorders items in marketState
+cash = next(m for m in data['marketState'] if m.get('market') == 'Capital Market')
+usdinr = next(m for m in data['marketState'] if m.get('underlying') == 'USDINR')
+nifty = data['indicativenifty50']
+# finalClosingValue can be 0 after the close; fall back to the cash market figures
+if nifty.get('finalClosingValue'):
+    close, pchg = nifty['finalClosingValue'], nifty['perChange']
+else:
+    close, pchg = cash['last'], cash['percentChange']
+mcap = data['marketcap']
+alllist = [mcap['timeStamp'], close, pchg, mcap['marketCapinTRDollars'], mcap['marketCapinLACCRRupeesFormatted'],
+           mcap['marketCapinLACCRRupees'], usdinr['last'], usdinr['expiryDate']]
 dfl = pd.DataFrame([alllist],columns=["Date","nifty","Pchg", "TrDollar", "lacCRinr_adj","lacCRinr", "USDINR","FuExDate"])
 date_format = '%d-%b-%Y' 
 dfl['Date'] = pd.to_datetime(dfl['Date']).dt.strftime('%Y-%m-%d')
