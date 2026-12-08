@@ -1,10 +1,10 @@
 import os
 import socket
-from urllib.parse import quote_plus
 import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, inspect, text
-from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
+from sqlalchemy.engine import URL
+from config import BASE_DIR
 
 # Load .env explicitly from machine-specific BASE_DIR
 env_path = os.path.join(BASE_DIR, ".env")
@@ -13,15 +13,22 @@ load_dotenv(dotenv_path=env_path, override=True)
 def get_engine():
     """Auto-selects localhost on Azure VM ('finvm1') or public IP on Mac mini."""
     host = "127.0.0.1" if socket.gethostname() == "finvm1" else "4.188.224.16"
-    pg_user = os.getenv("PG_USER", "shail").strip().strip('"').strip("'")
-    pg_pass = os.getenv("PG_PASS", "").strip().strip('"').strip("'")
-    pg_db = os.getenv("PG_DB", "marketdata").strip().strip('"').strip("'")
+    pg_user = os.getenv("PG_USER", "shail").strip()
+    pg_pass = os.getenv("PG_PASS", "").strip()
+    pg_db = os.getenv("PG_DB", "marketdata").strip()
 
     if not pg_pass:
         raise ValueError(f"PG_PASS not found! Checked .env at: {env_path}")
 
-    encoded_pass = quote_plus(pg_pass)
-    db_url = f"postgresql+psycopg2://{pg_user}:{encoded_pass}@{host}:5432/{pg_db}"
+    # URL.create passes raw credentials directly to psycopg2 without URL-encoding bugs
+    db_url = URL.create(
+        drivername="postgresql+psycopg2",
+        username=pg_user,
+        password=pg_pass,
+        host=host,
+        port=5432,
+        database=pg_db,
+    )
     return create_engine(db_url, pool_pre_ping=True)
 
 ENGINE = get_engine()
@@ -99,6 +106,8 @@ def load_market_table(
     return df
 
 if __name__ == "__main__":
-    df = load_market_table("nsestock_t", days=365)
-    print("Connected & loaded nsestock_t (1 year) shape:", df.shape)
+    print(list_market_tables("nifty"))
+    df_1yr = load_market_table("nsestock_t", days=365)
+    print(df_1yr.shape)
+    print(df_1yr.head())
 

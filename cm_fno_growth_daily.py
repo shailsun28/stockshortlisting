@@ -58,8 +58,8 @@ def fetch_fno_data(year, month):
     long_yr = str(year)
     #mn = month.upper()
     mn = month
-    api = f'https://www.nseindia.com/api/historicalOR/fo/tbg/daily?month={mn}&year={long_yr}'
-    
+    #api = f'https://www.nseindia.com/api/historicalOR/fo/tbg/daily?month={mn}&year={long_yr}'
+    api = "https://www.nseindia.in/api/historicalOR/cm/tbg/daily?month=Mar&year=25"
     df = get_data_from_url(api)
     renaming = {
         'data_date':'Date','data_F&O_Total_QTY':'fnoTvol','data_F&O_Total_VAL':'fnoTval',
