@@ -2,7 +2,7 @@
 
     python3 backfill_mcap.py                          # preview, nothing is saved
     python3 backfill_mcap.py --apply                  # save the missing days
-    python3 backfill_mcap.py --usdinr RBI.xls --apply # also fill USD/INR and dollar market cap
+    python3 backfill_mcap.py --usdinr RBI.xls --apply # also fill USD/INR
 
 Market cap: the 'Total' row of mcap<ddmmyyyy>.csv inside NSE's PR<ddmmyy>.zip.
 Nifty 50:   the 'idxsnapshot' table, else NSE's ind_close_all file.
@@ -10,7 +10,7 @@ USD/INR:    an export from https://rbi.org.in/scripts/ReferenceRateArchive.aspx
             (a reference rate, so it differs slightly from the futures price dailymcap.py saves).
 
 Only dates not already in 'mcap' are added. With --usdinr, rows whose USD/INR is
-still empty are filled as well. The futures expiry date is left empty.
+still empty are filled as well.
 """
 import argparse
 import csv
@@ -112,13 +112,13 @@ def read_usdinr(path: str) -> dict:
 
 def fill_empty_usdinr(rates: dict, apply: bool) -> None:
     with ENGINE.connect() as conn:
-        rows = conn.execute(text("SELECT date, laccrinr FROM mcap WHERE usdinr IS NULL")).fetchall()
-    todo = [(d, rates[d], round(cap / rates[d], 2)) for d, cap in rows if d in rates and cap]
+        rows = conn.execute(text("SELECT date FROM mcap WHERE usdinr IS NULL")).fetchall()
+    todo = [(d, rates[d]) for (d,) in rows if d in rates]
     print(f"Existing rows with empty USD/INR that can be filled: {len(todo)}")
     if apply and todo:
         with ENGINE.begin() as conn:
-            conn.execute(text("UPDATE mcap SET usdinr = :rate, trdollar = :usd WHERE date = :day"),
-                         [{"day": d, "rate": str(r), "usd": u} for d, r, u in todo])
+            conn.execute(text("UPDATE mcap SET usdinr = :rate WHERE date = :day"),
+                         [{"day": d, "rate": str(r)} for d, r in todo])
 
 
 def main() -> None:
@@ -151,9 +151,8 @@ def main() -> None:
             rate = rates.get(key)
             rows.append({
                 "Date": key, "nifty": close, "Pchg": pchg,
-                "TrDollar": round(cap / rate, 2) if rate else None,
                 "lacCRinr_adj": f"{cap:,.2f}", "lacCRinr": round(cap, 5),
-                "USDINR": f"{rate:.4f}" if rate else None, "FuExDate": None,
+                "USDINR": f"{rate:.4f}" if rate else None,
             })
         except Exception as e:
             failed.append(f"{key}: {e}")

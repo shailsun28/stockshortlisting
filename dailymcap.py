@@ -46,9 +46,9 @@ if nifty.get('finalClosingValue'):
 else:
     close, pchg = cash['last'], cash['percentChange']
 mcap = data['marketcap']
-alllist = [mcap['timeStamp'], close, pchg, mcap['marketCapinTRDollars'], mcap['marketCapinLACCRRupeesFormatted'],
-           mcap['marketCapinLACCRRupees'], usdinr['last'], usdinr['expiryDate']]
-dfl = pd.DataFrame([alllist],columns=["Date","nifty","Pchg", "TrDollar", "lacCRinr_adj","lacCRinr", "USDINR","FuExDate"])
+alllist = [mcap['timeStamp'], close, pchg, mcap['marketCapinLACCRRupeesFormatted'],
+           mcap['marketCapinLACCRRupees'], usdinr['last']]
+dfl = pd.DataFrame([alllist],columns=["Date","nifty","Pchg", "lacCRinr_adj","lacCRinr", "USDINR"])
 date_format = '%d-%b-%Y' 
 dfl['Date'] = pd.to_datetime(dfl['Date']).dt.strftime('%Y-%m-%d')
 #outfile = "/Users/shail/Documents/Trading/market-turnover/mcap.csv"
