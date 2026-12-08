@@ -84,6 +84,7 @@ def backfill_fo_reports(gaps: dict) -> None:
         files = fo["df_from_zip"](f"https://nsearchives.nseindia.com/archives/fo/mkt/fo{ddmmyyyy}.zip")
         if not files:
             return done
+        files = {name.rsplit("/", 1)[-1]: df for name, df in files.items()}  # some zips use a folder
         if day in gaps["fnototal"]:
             total = fo["clean_columns"](files[f"fo_{ddmmyyyy}"], day)
             done |= pgstore.save(total[~total["product"].str.strip().str.lower().eq("vol futures")], "fnototal") > 0

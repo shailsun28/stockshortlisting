@@ -113,10 +113,12 @@ def _delete_matching(df: pd.DataFrame, table: str, conn) -> None:
     keys = [k for k in KEYS.get(table, []) if k in by_lower]
     if not keys or len(keys) != len(KEYS[table]):
         return
-    values = df[[by_lower[k] for k in keys]].drop_duplicates().astype(str)
+    values = df[[by_lower[k] for k in keys]].dropna().drop_duplicates().astype(str)
+    # Compare in the column's own type: fii.date is a timestamp, most others are text
+    types = {c["name"]: str(c["type"]) for c in inspect(conn).get_columns(table)}
     arrays = ", ".join(f"CAST(:k{i} AS text[])" for i in range(len(keys)))
     names = ", ".join(f"c{i}" for i in range(len(keys)))
-    match = " AND ".join(f't."{k}" = v.c{i}' for i, k in enumerate(keys))
+    match = " AND ".join(f't."{k}" = CAST(v.c{i} AS {types[k]})' for i, k in enumerate(keys))
     conn.execute(text(f'DELETE FROM "{table}" t USING unnest({arrays}) AS v({names}) WHERE {match}'),
                  {f"k{i}": values.iloc[:, i].tolist() for i in range(len(keys))})
 
