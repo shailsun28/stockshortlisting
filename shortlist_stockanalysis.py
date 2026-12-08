@@ -16,7 +16,7 @@ from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.p
 
 # --- Page config for full-width layout ---
 st.set_page_config(layout="wide")
-@st.cache_data
+@st.cache_data(ttl=60)  # reload new buy/sell rows every minute
 def buysell_fno_func(stock: str):
     """
     Process buy/sell FNO data for a single stock.
