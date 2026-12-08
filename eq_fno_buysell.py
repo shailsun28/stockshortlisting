@@ -145,7 +145,7 @@ def process_file(filepath, filename):
     #df['%Prchg_fu'] = pd.to_numeric(df['%Prchg_fu'], errors='coerce').astype(float).round(2)
     # Write to PostgreSQL
     df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
-    pgstore.save(df, filename)
+    pgstore.save(df, "eq_fu_buysell_qty")  # filename is only the stock list
     return df
 
 if __name__ == "__main__":

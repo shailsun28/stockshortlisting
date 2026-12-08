@@ -23,7 +23,7 @@ def buysell_fno_func(stocklist):
     #db_path = "/Users/shail/Documents/Trading/market-turnover/db/eq_fu_buysell_qty.db"
     todays_date = date.today()
     todays_date = todays_date - timedelta(days=2)
-    tgdf = pgstore.read("fno", "SELECT * FROM fno WHERE date = (SELECT MAX(date) FROM fno) ORDER BY time DESC")
+    tgdf = pgstore.read("eq_fu_buysell_qty", "SELECT * FROM eq_fu_buysell_qty WHERE date = (SELECT MAX(date) FROM eq_fu_buysell_qty) ORDER BY time DESC")
 
     df_list = []
     numeric_cols = [

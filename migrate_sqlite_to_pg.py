@@ -39,6 +39,10 @@ SOURCES = {  # SQLite file: tables (None = every table in the file)
 }
 
 
+# SQLite table names that are different in PostgreSQL
+RENAMED = {("eq_fu_buysell_qty.db", "fno"): "eq_fu_buysell_qty"}
+
+
 def keys_for(db: str, table: str) -> list[str]:
     if db == "sector_calulated.db":
         return SECTOR_KEYS
@@ -82,7 +86,7 @@ def main(apply: bool) -> None:
         source = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         names = [r[0] for r in source.execute("SELECT name FROM sqlite_master WHERE type='table'")]
         for name in [t for t in (tables or names) if t in names]:
-            table = name.lower()
+            table = RENAMED.get((db, name), name.lower())
             try:
                 df = pd.read_sql_query(f'SELECT * FROM "{name}"', source)
                 keys = keys_for(db, table)

@@ -22,7 +22,7 @@ def buysell_fno_func(stock: str):
     Process buy/sell FNO data for a single stock.
     """
     todays_date = date.today()
-    tgdf = pgstore.read("fno", "SELECT * FROM fno WHERE date = :today AND stock = :stock ORDER BY time DESC",
+    tgdf = pgstore.read("eq_fu_buysell_qty", "SELECT * FROM eq_fu_buysell_qty WHERE date = :today AND stock = :stock ORDER BY time DESC",
                         today=str(todays_date), stock=stock)
 
     alldf = tgdf[tgdf['Stock'] == stock].sort_values(by=['Time'], ascending=False).reset_index(drop=True)

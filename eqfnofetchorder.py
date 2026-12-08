@@ -144,7 +144,7 @@ def process_file(filepath, filename):
     # Write to PostgreSQL
     df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
     df = df.drop_duplicates(subset=['Stock', 'Date', 'Time'])
-    pgstore.save(df, filename)
+    pgstore.save(df, "eq_fu_buysell_qty")  # filename is only the stock list
     print ("The total columns and row save to db",df.shape)
     return df
 
