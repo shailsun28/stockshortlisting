@@ -54,21 +54,18 @@ def getIndexfile(date):
 
 
 
-current_date = datetime.now()
-current_date = current_date - timedelta(1)
-df = getIndexfile(current_date)
-#formatted_date = current_date.strftime('%d-%m-%Y')  # Format as 'dd-mm-yyyy'
-#print(formatted_date)
-if df is not None:  # ✅ Check if df is valid before saving
-    #df['Date'] = pd.to_datetime(df['Date'])
-    df['Date'] = pd.to_datetime(df['Date'], format='%d-%m-%Y')  # Example format
-    df['Date'] = df['Date'].dt.strftime('%Y-%m-%d')
-    pgstore.save(df, 'idxsnapshot')
-    print("Data loaded successfully for date:", current_date)
-    #else:
-    #    print(f"⚠️ Skipping {current_date.strftime('%d-%m-%Y')} due to missing data.")
-    #pgstore.save(df, 'idxsnapshot')
-    #print("DataFrame loaded successfully! for date ", current_date)
-# Display the combined DataFrame
+# Check today and the past few days: fetching only "yesterday" never picked up Fridays.
+# Re-saving a date replaces its rows, so overlapping runs do not duplicate.
+for days_back in range(4, -1, -1):
+    current_date = datetime.now() - timedelta(days_back)
+    if current_date.weekday() >= 5:
+        continue
+    df = getIndexfile(current_date)
+    if df is not None:
+        df['Date'] = pd.to_datetime(df['Date'], format='%d-%m-%Y')
+        df['Date'] = df['Date'].dt.strftime('%Y-%m-%d')
+        pgstore.save(df, 'idxsnapshot')
+        print("Data loaded successfully for date:", current_date)
+
 endtime = datetime.now()
 print (f"The script completed successfully at {endtime} and time taken {endtime - starttime}", )

@@ -3,3 +3,4 @@ streamlit
 altair
 httpx
 numpy
+xlrd>=2.0.1  # fiistatsdaily.py reads .xls files
