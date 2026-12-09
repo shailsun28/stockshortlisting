@@ -126,3 +126,26 @@ Open in browser:
     http://<server-ip>/fnoreports/
 
     http://<server-ip>/indiceschg/
+
+==== Mobile launcher page + 4th app (bnfuteq) ====
+Copy the launcher files to the VM web folder (after git pull):
+sudo mkdir -p /var/www/stocks && sudo cp ~/stockshortlisting/mobile/* /var/www/stocks/
+
+Add inside the existing server { } block of /etc/nginx/sites-available/streamlit:
+
+    location = / { root /var/www/stocks; try_files /index.html =404; }
+    location = /manifest.json { root /var/www/stocks; }
+    location ~ ^/icon-(192|512)\.png$ { root /var/www/stocks; }
+
+    location /bnfuteq/ {
+        proxy_pass http://localhost:8504/bnfuteq/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+st_bnfuteq_app.service must run niftybankorderfueq_app.py with --server.port 8504 --server.baseUrlPath bnfuteq
+Then: sudo nginx -t && sudo systemctl reload nginx
+On the phone open http://4.188.224.16/ and use "Add to Home Screen".
