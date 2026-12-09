@@ -237,6 +237,17 @@ if hasattr(shortlist_module, "fno_df"):
 if hasattr(shortlist_module, "nonfno_df"):
     nonfno_df = shortlist_module.nonfno_df
 
+# Columns shown for the hourly shortlists
+newcol = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval',
+          'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
+          'RsDt', 'RsDays', 'capTime',
+          'NearSMA', 'NearSMA_pct', 'NearVal', 'NearVal_pct', 'NearVol',
+          'NearVol_pct']
+if not fno_df.empty:
+    fno_df = fno_df[newcol]
+if not nonfno_df.empty:
+    nonfno_df = nonfno_df[newcol]
+
 
 
 # --- Sidebar selectors ---

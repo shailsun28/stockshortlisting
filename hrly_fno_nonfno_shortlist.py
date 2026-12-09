@@ -37,6 +37,58 @@ def avg_back(s, n):
     """Mean of each row and the n-1 older rows (rows are newest first)."""
     return s.iloc[::-1].rolling(n).mean().iloc[::-1].round(1)
 
+SMA_PERIODS = [5, 10, 15, 20, 30, 50, 100, 200]
+# Columns saved to the hourly CSV
+CSV_COLUMNS = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval',
+               'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
+               'RsDt', 'RsDays', 'capTime',
+               'NearSMA', 'NearSMA_pct', 'NearVal', 'NearVal_pct', 'NearVol', 'NearVol_pct']
+TOP_N = 10  # Near* columns are filled for the top shortlisted stocks only
+
+def sma_closes(symbols):
+    """Last 200 completed closing prices per symbol, newest first."""
+    query = text("""
+        SELECT symbol, date, close_price FROM (
+            SELECT *, row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
+            FROM nsestock_t WHERE symbol = ANY(:symbols) AND date < :today
+        ) t WHERE rn <= :n ORDER BY symbol, date DESC
+    """)
+    with ENGINE.connect() as conn:
+        df = pd.read_sql_query(query, conn, params={"symbols": list(symbols), "today": date.today().isoformat(),
+                                                    "n": max(SMA_PERIODS)})
+    df["close_price"] = pd.to_numeric(df["close_price"].astype(str).str.strip(), errors="coerce")
+    return {s: g["close_price"].tolist() for s, g in df.groupby("symbol")}
+
+def add_near_columns(shortlist: pd.DataFrame) -> pd.DataFrame:
+    """For the top TOP_N rows (sorted by dly_RTO) add:
+    NearSMA / NearSMA_pct  - the SMA (5..200 days) nearest to LTP and LTP's distance from it in %
+    NearVal / NearVal_pct  - the 1/5/10/21-day average value Tval is nearest to and its Valchg*p
+    NearVol / NearVol_pct  - the same for Tvol (negative % = nearing the average, positive = exceeding)
+    Other rows keep empty values so the table keeps all its columns."""
+    top = shortlist.head(TOP_N).reset_index(drop=True)
+    if top.empty:
+        return shortlist.assign(NearSMA=None, NearSMA_pct=None, NearVal=None, NearVal_pct=None,
+                                NearVol=None, NearVol_pct=None)
+    closes = sma_closes(top["Stock"])
+    rows = []
+    for stock, ltp in zip(top["Stock"], top["LTP"]):
+        prices = closes.get(stock, [])
+        gaps = {n: (ltp - sum(prices[:n]) / n) * 100 / (sum(prices[:n]) / n)
+                for n in SMA_PERIODS if len(prices) >= n}
+        if gaps:
+            nearest = min(gaps, key=lambda n: abs(gaps[n]))
+            rows.append({"NearSMA": nearest, "NearSMA_pct": round(gaps[nearest], 2)})
+        else:
+            rows.append({"NearSMA": None, "NearSMA_pct": None})
+    top = pd.concat([top, pd.DataFrame(rows)], axis=1)
+    for prefix, label in (("Valchg", "NearVal"), ("Volchg", "NearVol")):
+        names = [f"{prefix}{n}p" for n in (1, 5, 10, 21)]
+        nearest = top[names].abs().idxmin(axis=1)  # e.g. 'Valchg5p'
+        top[label] = nearest.str.extract(r"(\d+)p$")[0].astype(float).astype("Int64")
+        top[f"{label}_pct"] = [top.loc[i, c] for i, c in nearest.items()]
+    return pd.concat([top, shortlist.iloc[TOP_N:]], ignore_index=True)
+
+
 def dlyrto_cal_func(stock: str):
     """
     Process bhavcopy + 52-week data for a single stock.
@@ -190,6 +242,7 @@ for indices in indiceslist:
         "DlyAvg_10", "RsDt", "RsDays", "capTime", "Valchg1p", "Volchg1p", "Valchg5p", "Volchg5p", "Valchg10p", "Volchg10p", "Valchg21p", "Volchg21p"
     ])
     dlydf_out = dlydf.sort_values(by='dly_RTO', ascending=False)
+    dlydf_out = add_near_columns(dlydf_out)
 
     # Store in dictionary with index name as key
     results[indices] = dlydf_out
@@ -198,7 +251,7 @@ for indices in indiceslist:
     if __name__ == "__main__":
         out_path = os.path.join(BASE_DIR, "shortlist", "hourly",
                                 f"shortlisted_{indices}-{starttime.strftime('%Y-%m-%d-%H-%M')}.csv")
-        dlydf_out.to_csv(out_path, index=False)
+        dlydf_out[CSV_COLUMNS].to_csv(out_path, index=False)
         print(f"Saved {len(dlydf_out)} shortlisted stocks to {out_path}")
 
     #print(dlydf_out.head(10))
