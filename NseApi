@@ -92,3 +92,15 @@ https://www.nseindia.in/api/live-analysis-oi-spurts-underlyings
 
 ### All incidesc live status.
 https://www.nseindia.in/api/allIndices
+
+
+### Most Active underlying futures and options.
+https://www.nseindia.in/api/live-analysis-most-active-underlying 
+
+
+## Most Active contracts by Open interest.
+https://www.nseindia.in/api/snapshot-derivatives-equity?index=oi
+
+
+## Most Active Futures Contracts.
+https://www.nseindia.in/api/snapshot-derivatives-equity?index=futures
