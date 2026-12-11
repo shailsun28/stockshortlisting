@@ -98,6 +98,8 @@ for indices in indiceslist:
     short_df = short_df.rename(columns=rename_columns)
 
     os.makedirs(os.path.dirname(shortlisted), exist_ok=True)
+    #out_dir = os.path.join(os.path.expanduser("~"), "shortlist", "daily")
+    #short_df.to_csv(out_dir, index=False)
     short_df.to_csv(shortlisted, index=False)
     print(short_df.head(10))
     print(f"Shortlist saved to {shortlisted}")
