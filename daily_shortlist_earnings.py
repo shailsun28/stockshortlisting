@@ -24,7 +24,7 @@ from get_earning_date import fetch_stock_data  # noqa: E402
 starttime = datetime.now()
 print("Please wait script started at ", starttime)
 today = date.today()
-today = date.today() - timedelta(1)   # previous day, same as daily_shortlist.py
+#today = date.today() - timedelta(1)   # previous day, same as daily_shortlist.py
 getdate = today.strftime("%Y-%b-%d")
 
 indiceslist = ['fno', 'allmarket_nonfno']
