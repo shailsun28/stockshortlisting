@@ -12,7 +12,6 @@ import pgstore  # PostgreSQL 'marketdata' tables
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta, datetime
-
 import pandas as pd
 from tqdm import tqdm
 
@@ -40,15 +39,20 @@ def shortlist_stocks(stocks, tadf):
         if hl_df.empty:
             print(f"No data for Stock {line}")
             continue
-        if hl_df.loc[0, 'DlyRto_10'] > comparevalue:
+        if hl_df.loc[0, 'dlyrto_10'] > comparevalue:
             row = hl_df.iloc[:1, :].copy()
-            row['LTP'] = row['LTP'].astype(float)
+            row['ltp'] = row['ltp'].astype(float)
             shortlist.append(row)
     if not shortlist:
         return pd.DataFrame()
     return pd.concat(shortlist, ignore_index=True)
 
+## Getting earning dates.
+earn_path = os.path.join(BASE_DIR, "resultdate", "niftyallmarket_earnDate.csv")
 
+earndf = pd.read_csv(earn_path) #/Users/shail/Documents/Trading/resultdate/niftyallmarket_earnDate.csv
+earndf.loc[:, 'Date'] = pd.to_datetime(earndf['Date']).dt.date
+earndf.loc[earndf['Date'].isna(), 'Date'] = today
 def get_earning_dates(symbols):
     """Fetch earnings dates from NSE for the given symbols only."""
     encoded = [s.replace("&", "%26") for s in symbols]

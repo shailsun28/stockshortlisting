@@ -11,7 +11,7 @@ starttime = datetime.now()
 print(f"The Task started at {starttime}. Please wait...")
 
 today = date.today()
-# today = today - timedelta(days=1)
+today = today - timedelta(days=1)
 
 INPUT_FILE = os.path.join(BASE_DIR, "NiftyStocks", "niftyallmarket")
 print(f"Using stock symbol file: {INPUT_FILE}")

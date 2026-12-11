@@ -1,0 +1,94 @@
+https://www.nseindia.com/api/historicalOR/cm/tbg/daily?month={mn}&year={short_yr}
+
+
+https://www.nseindia.in/api/historicalOR/cm/tbg/daily?month=Jan&year=25
+
+
+###API
+
+________
+
+## Any Stock boarx meeting.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getCorpBoardMeeting&symbol=INFY&marketApiType=equities&type=W&noOfRecords=4
+
+## Stock financial records.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getFinancialStatus&symbol=INFY
+
+## Stock event Calendar.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getCorpEventCalender&symbol=INFY&noOfRecords=3&marketApiType=equities
+
+
+
+__________________-
+
+## BN top 5
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getTopFiveStock&&flag=G&&index=NIFTY%20BANK
+
+##
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getContributionData&&index=NIFTY%20BANK&&noofrecords=0&&flag=1
+
+##
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getContributionData&&index=NIFTY%20BANK&&flag=0
+
+
+## Nifty bank heat map
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getIndicesHeatMap&&index=NIFTY%20BANK
+
+## NB percentage constituent
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getConstituents&&index=NIFTY%20BANK&&noofrecords=0
+
+##nb most active contracts
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getMostActiveContracts&&index=BANKNIFTY
+
+## nb announcement.
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getAnnouncementsIndices&flag=CAN&&index=NIFTY%20BANK
+
+##nb board meeting.
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getAnnouncementsIndices&flag=CAN&&index=NIFTY%20BANK
+
+## nb returns in percent.
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getIndicesReturn&&index=NIFTY%20BANK
+
+## nb index data
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getIndexData&&index=NIFTY%20BANK
+
+## nb advance decline.
+https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getAdvanceDecline&&index=NIFTY%20BANK
+
+## All incidecs data.
+
+https://www.nseindia.in/api/NextApi/apiClient?functionName=getIndexData&&type=All
+
+## nb most active calls.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getDerivativesMostActive&symbol=BANKNIFTY&callType=C
+
+## nb most active puts
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getDerivativesMostActive&symbol=BANKNIFTY&callType=P
+
+## get top ten stock
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getTopTenStock
+
+## get block deal.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getBlockDealSession
+
+## Bank Nifty futures data current month.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolDerivativesData&symbol=BANKNIFTY&identifier=FUTIDXBANKNIFTY29-12-2026XX0.00&instrumentType=FUT&expiryDt=29-Dec-2026
+## Bank Nifty Futures info with order book.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getTradeInfoDerivative&symbol=BANKNIFTY&identifier=FUTIDXBANKNIFTY29-12-2026XX0.00&type=W
+
+
+# Large deal, block deal and short deal as on date mostliy previous.
+https://www.nseindia.in/api/snapshot-capital-market-largedeal
+newdf = pd.json_normalize(data['BULK_DEALS_DATA'])
+sd = pd.json_normalize(data['SHORT_DEALS_DATA'])
+bd = pd.json_normalize(data['BLOCK_DEALS_DATA'])
+
+### Deviravtives live spur data in terms of contracts and price up and down.    
+https://www.nseindia.in/api/live-analysis-oi-spurts-contracts
+
+
+### Change in Open Interest Descending percent.
+https://www.nseindia.in/api/live-analysis-oi-spurts-underlyings
+
+### All incidesc live status.
+https://www.nseindia.in/api/allIndices

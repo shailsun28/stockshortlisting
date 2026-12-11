@@ -115,7 +115,7 @@ if __name__ == "__main__":
     start = time.perf_counter()
     print(f"*** Task started at {datetime.now()} *****")
     newpd = main()
-    print(newpd.to_string(index=False))
+    #print(newpd.to_string(index=False))
     save_to_db(newpd)
     print(f"***** Script completed: {len(newpd)}/{len(INDICES)} indices "
           f"in {time.perf_counter() - start:.2f}s *****")
