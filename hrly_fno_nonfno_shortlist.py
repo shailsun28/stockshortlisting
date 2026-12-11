@@ -249,7 +249,9 @@ for indices in indiceslist:
 
     # Save only the shortlisted stocks (skipped when the dashboard imports this file)
     if __name__ == "__main__":
-        out_path = os.path.join(BASE_DIR, "shortlist", "hourly",
+        out_dir = os.path.join(os.path.expanduser("~"), "shortlist", "hourly")
+        os.makedirs(out_dir, exist_ok=True)
+        out_path = os.path.join(out_dir,
                                 f"shortlisted_{indices}-{starttime.strftime('%Y-%m-%d-%H-%M')}.csv")
         dlydf_out[CSV_COLUMNS].to_csv(out_path, index=False)
         print(f"Saved {len(dlydf_out)} shortlisted stocks to {out_path}")
