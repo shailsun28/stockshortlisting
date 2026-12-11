@@ -1,0 +1,25 @@
+# Rough page
+
+
+equities
+equityDerivatives
+currencyDerivatives
+interestRateDerivatives
+commodityDerivatives
+debt
+egr
+mutualFund
+grandTotal
+
+
+data = response.json()
+
+eq = pd.json_normalize(todata['data']['equities'])
+fno = pd.json_normalize(todata['data']['equityDerivatives'])
+cd = pd.json_normalize(todata['data']['currencyDerivatives'])
+id = pd.json_normalize(todata['data']['interestRateDerivatives'])
+comdf = pd.json_normalize(todata['data']['commodityDerivatives'])
+dbt = pd.json_normalize(todata['data']['debt'])
+egr = pd.json_normalize(todata['data']['egr'])
+mf = pd.json_normalize(todata['data']['mutualFund'])
+gt = pd.json_normalize(todata['data']['grandTotal'])
