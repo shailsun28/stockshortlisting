@@ -265,8 +265,8 @@ COMMON_CHART_SPECS = [
     ("Valchg", "blue", "Valchg (cr)"),
     ("Volchg", "green", "Volchg (lac)"),
     ("pchg", "orange", "% Change"),   # will be skipped if not present
-    ("Chgavg", "purple", "Change Avg"),
-    ("Var%", "yellow", "Varation Val-Vol %"),
+    ("Totavg", "purple", "Avg price per qty"),
+    ("Trdnochg", "yellow", "Trade No change"),
     ("chg", "black", "Price Change"),
 #    ("Dec", "red", "Decline"),
 ]
