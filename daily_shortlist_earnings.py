@@ -24,7 +24,7 @@ from get_earning_date import fetch_stock_data  # noqa: E402
 starttime = datetime.now()
 print("Please wait script started at ", starttime)
 today = date.today()
-#today = date.today() - timedelta(1)   # previous day, same as daily_shortlist.py
+today = date.today() - timedelta(1)   # previous day, same as daily_shortlist.py
 getdate = today.strftime("%Y-%b-%d")
 
 indiceslist = ['fno', 'allmarket_nonfno']
@@ -39,9 +39,9 @@ def shortlist_stocks(stocks, tadf):
         if hl_df.empty:
             print(f"No data for Stock {line}")
             continue
-        if hl_df.loc[0, 'dlyrto_10'] > comparevalue:
+        if hl_df.loc[0, 'DlyRto_10'] > comparevalue:
             row = hl_df.iloc[:1, :].copy()
-            row['ltp'] = row['ltp'].astype(float)
+            row['LTP'] = row['LTP'].astype(float)
             shortlist.append(row)
     if not shortlist:
         return pd.DataFrame()
@@ -71,7 +71,8 @@ tadf = pgstore.read("sma_vol", query, today=str(today))
 for indices in indiceslist:
     print(f"fetching data for index {indices}  ......")
     inputfile = os.path.join(BASE_DIR, "NiftyStocks", indices)
-    shortlisted = os.path.join(BASE_DIR, "shortlist", "daily", f"{indices}_daily_short_{getdate}.csv")
+    #shortlisted = os.path.join(BASE_DIR, "shortlist", "daily", f"{indices}_daily_short_{getdate}.csv")
+    shortlisted = os.path.join(os.path.expanduser("~"), "shortlist", "daily", f"{indices}_daily_short_{getdate}.csv")
 
     with open(inputfile, "r") as f:
         stocks = [line.strip() for line in f if line.strip()]
