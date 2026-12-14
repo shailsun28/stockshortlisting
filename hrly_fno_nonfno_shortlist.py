@@ -42,7 +42,7 @@ SMA_PERIODS = [5, 10, 15, 20, 30, 50, 100, 200]
 CSV_COLUMNS = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval',
                'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
                'RsDt', 'RsDays', 'capTime',
-               'NearSMA', 'NearSMA_pct', 'NearVal', 'NearVal_pct', 'NearVol', 'NearVol_pct']
+               'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct']
 TOP_N = 10  # Near* columns are filled for the top shortlisted stocks only
 
 def sma_closes(symbols):
@@ -61,14 +61,14 @@ def sma_closes(symbols):
 
 def add_near_columns(shortlist: pd.DataFrame) -> pd.DataFrame:
     """For the top TOP_N rows (sorted by dly_RTO) add:
-    NearSMA / NearSMA_pct  - the SMA (5..200 days) nearest to LTP and LTP's distance from it in %
-    NearVal / NearVal_pct  - the 1/5/10/21-day average value Tval is nearest to and its Valchg*p
-    NearVol / NearVol_pct  - the same for Tvol (negative % = nearing the average, positive = exceeding)
+    NrSMA / NrSMA_pct  - the SMA (5..200 days) nearest to LTP and LTP's distance from it in %
+    NrVal / NrVal_pct  - the 1/5/10/21-day average value Tval is nearest to and its Valchg*p
+    NrVol / NrVol_pct  - the same for Tvol (negative % = nearing the average, positive = exceeding)
     Other rows keep empty values so the table keeps all its columns."""
     top = shortlist.head(TOP_N).reset_index(drop=True)
     if top.empty:
-        return shortlist.assign(NearSMA=None, NearSMA_pct=None, NearVal=None, NearVal_pct=None,
-                                NearVol=None, NearVol_pct=None)
+        return shortlist.assign(NrSMA=None, NrSMA_pct=None, NrVal=None, NrVal_pct=None,
+                                NrVol=None, NrVol_pct=None)
     closes = sma_closes(top["Stock"])
     rows = []
     for stock, ltp in zip(top["Stock"], top["LTP"]):
@@ -77,11 +77,11 @@ def add_near_columns(shortlist: pd.DataFrame) -> pd.DataFrame:
                 for n in SMA_PERIODS if len(prices) >= n}
         if gaps:
             nearest = min(gaps, key=lambda n: abs(gaps[n]))
-            rows.append({"NearSMA": nearest, "NearSMA_pct": round(gaps[nearest], 2)})
+            rows.append({"NrSMA": nearest, "NrSMA_pct": round(gaps[nearest], 2)})
         else:
-            rows.append({"NearSMA": None, "NearSMA_pct": None})
+            rows.append({"NrSMA": None, "NrSMA_pct": None})
     top = pd.concat([top, pd.DataFrame(rows)], axis=1)
-    for prefix, label in (("Valchg", "NearVal"), ("Volchg", "NearVol")):
+    for prefix, label in (("Valchg", "NrVal"), ("Volchg", "NrVol")):
         names = [f"{prefix}{n}p" for n in (1, 5, 10, 21)]
         nearest = top[names].abs().idxmin(axis=1)  # e.g. 'Valchg5p'
         top[label] = nearest.str.extract(r"(\d+)p$")[0].astype(float).astype("Int64")
