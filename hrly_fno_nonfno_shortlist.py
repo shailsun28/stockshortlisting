@@ -43,7 +43,7 @@ CSV_COLUMNS = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval
                'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
                'RsDt', 'RsDays', 'capTime',
                'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct']
-TOP_N = 10  # Near* columns are filled for the top shortlisted stocks only
+TOP_N = 10  # only the top shortlisted stocks (highest dly_RTO) are kept per index
 
 def sma_closes(symbols):
     """Last 200 completed closing prices per symbol, newest first."""
@@ -64,11 +64,11 @@ def add_near_columns(shortlist: pd.DataFrame) -> pd.DataFrame:
     NrSMA / NrSMA_pct  - the SMA (5..200 days) nearest to LTP and LTP's distance from it in %
     NrVal / NrVal_pct  - the 1/5/10/21-day average value Tval is nearest to and its Valchg*p
     NrVol / NrVol_pct  - the same for Tvol (negative % = nearing the average, positive = exceeding)
-    Other rows keep empty values so the table keeps all its columns."""
+    Only these top TOP_N rows are returned."""
     top = shortlist.head(TOP_N).reset_index(drop=True)
     if top.empty:
-        return shortlist.assign(NrSMA=None, NrSMA_pct=None, NrVal=None, NrVal_pct=None,
-                                NrVol=None, NrVol_pct=None)
+        return shortlist.head(0).assign(NrSMA=None, NrSMA_pct=None, NrVal=None, NrVal_pct=None,
+                                        NrVol=None, NrVol_pct=None)
     closes = sma_closes(top["Stock"])
     rows = []
     for stock, ltp in zip(top["Stock"], top["LTP"]):
@@ -86,7 +86,7 @@ def add_near_columns(shortlist: pd.DataFrame) -> pd.DataFrame:
         nearest = top[names].abs().idxmin(axis=1)  # e.g. 'Valchg5p'
         top[label] = nearest.str.extract(r"(\d+)p$")[0].astype(float).astype("Int64")
         top[f"{label}_pct"] = [top.loc[i, c] for i, c in nearest.items()]
-    return pd.concat([top, shortlist.iloc[TOP_N:]], ignore_index=True)
+    return top
 
 
 def dlyrto_cal_func(stock: str):
