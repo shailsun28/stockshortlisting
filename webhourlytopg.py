@@ -109,7 +109,7 @@ def save_to_postgres(df, indices, conn):
     # Empty the snapshot rather than dropping it, so views and grants on it survive
     if inspect(conn).has_table(latest_table):
         conn.execute(text(f'TRUNCATE TABLE "{latest_table}"'))
-    db_df.to_sql(latest_table, conn, if_exists="append", index=False, method="multi", chunksize=1000)
+    db_df.to_sql(latest_table, conn, if_exists="replace", index=False, method="multi", chunksize=1000)
 
 
 if __name__ == "__main__":
@@ -119,7 +119,7 @@ if __name__ == "__main__":
     for indices in indiceslist:
         inputfile = os.path.join(BASE_DIR, "NiftyStocks", indices)
         print(f'Fetching data for index {indices}')
-        hourlypath = os.path.join(BASE_DIR, "shortlist", "hourly", f"hourlyweb_{indices}-{datetime.now().strftime('%Y-%m-%d-%H-%M')}.csv")
+        hourlypath = os.path.join("~", "shortlist", "hourly", f"hourlyweb_{indices}-{datetime.now().strftime('%Y-%m-%d-%H-%M')}.csv")
         
         with open(inputfile, "r") as f:
             # Skip blank lines and encode '&'
