@@ -93,7 +93,8 @@ def build_tables(data: dict, run_date: str, run_time: str) -> dict:
     for key, table in SEGMENT_TABLES.items():
         frame = pd.json_normalize(data["data"][key])
         keep = [c for c in frame.columns if c in CURRENT_COLS and wanted(c)]
-        out = to_lakhs(drop_all_zero(frame[keep]))
+        #out = to_lakhs(drop_all_zero(frame[keep]))
+        out = drop_all_zero(frame[keep])
         out.insert(0, "Date", run_date)
         out.insert(1, "Time", run_time)
         out.insert(2, "AsOnDate", as_on_date)
