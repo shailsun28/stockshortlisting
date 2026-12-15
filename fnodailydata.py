@@ -171,6 +171,9 @@ if vol_df is not None:
 #fo_df = fo_df[fo_df['product'] != 'Vol Futures']
 # Drop rows where product contains 'Vol Futures' (case-insensitive, strip spaces) 
 fo_df = fo_df[~fo_df['product'].str.strip().str.lower().eq('vol futures')]
+# Average value per contract in lakh = traded value (crore) x 100000 / contracts
+fo_df['avgval_lac'] = (pd.to_numeric(fo_df['Trdvalrscrs'], errors='coerce') * 100000
+                       / pd.to_numeric(fo_df['noofcons'], errors='coerce')).round(4)
 
 # Save each extracted CSV from the ZIP into its own table
 pgstore.save(fo_df, "fnototal")

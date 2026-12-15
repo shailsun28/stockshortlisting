@@ -50,11 +50,14 @@ def clean_fii_data(df, date_str):
         df[col] = pd.to_numeric(df[col], errors='coerce')
     df.dropna(subset=['Buy_Amt_Cr'], inplace=True)
     df['Date'] = date_str
-    reorder_col = ['Date', 'Product', 'Buy_Contracts', 'Buy_Amt_Cr', 'Sell_Contracts', 'Sell_Amt_Cr', 'OI_Contracts', 'OI_Amt_Cr']
+    df['NetAmt_cr'] = df['Buy_Amt_Cr'] - df['Sell_Amt_Cr']
+    df['Netcon'] = df['Buy_Contracts'] - df['Sell_Contracts']
+    reorder_col = ['Date', 'Product', 'Buy_Amt_Cr', 'Sell_Amt_Cr', 'NetAmt_cr', 'Buy_Contracts',
+                   'Sell_Contracts', 'Netcon', 'OI_Contracts', 'OI_Amt_Cr']
     return df[reorder_col]
 
 # --- Loop over last 9 months ---
-start_date = current_date - timedelta(days=290)  # ~9 months
+start_date = current_date - timedelta(days=7)  # ~9 months
 
 for day_offset in range((current_date - start_date).days + 1):
     download_date = start_date + timedelta(days=day_offset)

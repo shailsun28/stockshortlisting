@@ -75,9 +75,28 @@ def df_from_zip(url):
                 dfs[keyname] = df
     return dfs
 
+def add_avgval_lac(fo_df):
+    """Average value per contract in lakh = traded value (crore) x 100000 / contracts."""
+    fo_df['avgval_lac'] = (pd.to_numeric(fo_df['Trdvalrscrs'], errors='coerce') * 100000
+                           / pd.to_numeric(fo_df['noofcons'], errors='coerce')).round(4)
+    return fo_df
+
+
+def add_fuidx_values(fuidx):
+    """Same TOTAL row, ValPerQty and OI_eod_val_cr as fnodailydata.py."""
+    totals = fuidx.groupby("Date", as_index=False)[
+        ["noofconsTrd", "TrdQty", "totTrdvalrsincrs", "OIqtyasatendoftradinghrs"]].sum()
+    totals["symbol"] = "TOTAL"
+    out = pd.concat([fuidx, totals], ignore_index=True)
+    out['ValPerQty'] = round(out['totTrdvalrsincrs'] * 10000000 / out['TrdQty'], 3)
+    out['OI_eod_val_cr'] = round(out['OIqtyasatendoftradinghrs'] * out['ValPerQty'] / 1e7, 3)
+    return out[['Date', 'symbol', 'ValPerQty', 'noofconsTrd', 'TrdQty', 'OIqtyasatendoftradinghrs',
+                'totTrdvalrsincrs', 'OI_eod_val_cr']]
+
+
 # --- Loop over last 9 months ---
 current_date = datetime.now()
-start_date = current_date - timedelta(days=270)
+start_date = current_date - timedelta(days=7)
 
 for day_offset in range((current_date - start_date).days + 1):
     download_date = start_date + timedelta(days=day_offset)
@@ -112,11 +131,11 @@ for day_offset in range((current_date - start_date).days + 1):
                 # Drop Vol Futures rows
                 if 'product' in fo_df.columns:
                     fo_df = fo_df[~fo_df['product'].str.strip().str.lower().eq('vol futures')]
-                pgstore.save(fo_df, "fnototal")
+                pgstore.save(add_avgval_lac(fo_df), "fnototal")
 
             if futidx_key in dfs_dict:
                 futidx_df = clean_columns(dfs_dict[futidx_key], db_date)
-                pgstore.save(futidx_df, "fuidx")
+                pgstore.save(add_fuidx_values(futidx_df), "fuidx")
 
             if futstk_key in dfs_dict:
                 futstk_df = clean_columns(dfs_dict[futstk_key], db_date)
