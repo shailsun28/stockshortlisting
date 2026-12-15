@@ -1,12 +1,11 @@
-"""Save NSE's market turnover summary will taken every 3 min, one PostgreSQL table per segment.
+"""Save NSE's market turnover summary every 2 minutes, one PostgreSQL table per segment (mintov_*).
 
     python3 marketstats_min.py            # fetch and save
-    python3 marketstats_daily.py --dry-run  # fetch and show the tables, save nothing
-    python3 marketstats_daily.py --force    # save even if NSE's data is not from today
+    python3 marketstats_min.py --dry-run  # fetch and show the tables, save nothing
+    python3 marketstats_min.py --force    # save even if NSE's data is not from today
 
-Meant to run once a day at 7 pm, after the market closes (see the cron line at the bottom).
 Each row has Date and Time (when the script ran) and AsOnDate (the trading day NSE's figures belong to).
-value and volume are stored in lakhs (100,000) in the columns value_lac and volume_lac.
+value and volume are saved exactly as NSE sends them (no conversion to lakhs).
 """
 import argparse
 import sys
@@ -44,8 +43,6 @@ SEGMENT_TABLES = {
 }
 CURRENT_COLS = ["segment", "instrument", "premiumTurnover", "noOfTrades", "volume", "oivalue",
                 "mktTimeStamp", "value", "averageTrade", "noOfOrders"]
-LAKH = 100_000
-LAKH_COLS = ["value", "volume"]  # saved as value_lac, volume_lac
 
 
 def wanted(col: str) -> bool:
@@ -58,15 +55,6 @@ def drop_all_zero(df: pd.DataFrame) -> pd.DataFrame:
     numeric = df.apply(pd.to_numeric, errors="coerce")
     zero_cols = [c for c in df.columns if numeric[c].notna().all() and (numeric[c] == 0).all()]
     return df.drop(columns=zero_cols)
-
-
-def to_lakhs(df: pd.DataFrame) -> pd.DataFrame:
-    """value / volume divided by 100,000, renamed value_lac / volume_lac."""
-    for col in LAKH_COLS:
-        if col in df:
-            df[f"{col}_lac"] = (pd.to_numeric(df[col], errors="coerce") / LAKH).round(2)
-            df = df.drop(columns=[col])
-    return df
 
 
 def fetch_summary() -> dict:
@@ -93,7 +81,6 @@ def build_tables(data: dict, run_date: str, run_time: str) -> dict:
     for key, table in SEGMENT_TABLES.items():
         frame = pd.json_normalize(data["data"][key])
         keep = [c for c in frame.columns if c in CURRENT_COLS and wanted(c)]
-        #out = to_lakhs(drop_all_zero(frame[keep]))
         out = drop_all_zero(frame[keep])
         out.insert(0, "Date", run_date)
         out.insert(1, "Time", run_time)
