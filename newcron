@@ -3,6 +3,7 @@
 */1 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/nb_funeq_permin.py >> /tmp/nb_funeq_permin.log 2>&1
 */2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/allturnover.py >> /tmp/allturnover.log 2>&1
 */2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/eqfnofetchorder.py >> /tmp/eqfnofetchorder.log 2>&1
+*/2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/marketstats_min.py >> /tmp/marketstats_min.log 2>&1
 
 #hourly run script.
 11 10-15 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/fetchnshortlist_hrly.py >> /tmp/fetchnshortlist_hrly.log 2>&1
