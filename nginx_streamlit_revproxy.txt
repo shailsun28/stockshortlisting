@@ -149,3 +149,55 @@ Add inside the existing server { } block of /etc/nginx/sites-available/streamlit
 st_bnfuteq_app.service must run niftybankorderfueq_app.py with --server.port 8504 --server.baseUrlPath bnfuteq
 Then: sudo nginx -t && sudo systemctl reload nginx
 On the phone open http://4.188.224.16/ and use "Add to Home Screen".
+
+
+==== Database browser (db_browser_app.py) at /dbview/ ====
+It shows every table and has a SQL box, so it is protected with a password in nginx.
+
+1. Password for nginx (asks you to type a password; pick a strong one)
+sudo apt install -y apache2-utils
+sudo htpasswd -c /etc/nginx/.htpasswd_dbview shail
+
+2. systemd service
+sudo nano /etc/systemd/system/st_dbview_app.service
+
+[Unit]
+Description=Streamlit database browser
+After=network.target
+
+[Service]
+User=shail
+WorkingDirectory=/home/shail/stockshortlisting
+ExecStart=/usr/bin/python3 -m streamlit run /home/shail/stockshortlisting/db_browser_app.py --server.port 8505 --server.address 127.0.0.1 --server.headless true --server.baseUrlPath dbview
+Restart=always
+Environment="PATH=/home/shail/.local/bin:/usr/bin:/bin"
+
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now st_dbview_app.service
+systemctl status st_dbview_app.service
+
+3. nginx: add inside the existing server { } block of /etc/nginx/sites-available/streamlit
+
+    location /dbview/ {
+        auth_basic "Database browser";
+        auth_basic_user_file /etc/nginx/.htpasswd_dbview;
+        proxy_pass http://127.0.0.1:8505/dbview/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 86400;
+    }
+
+sudo nginx -t && sudo systemctl reload nginx
+
+4. Open http://4.188.224.16/dbview/ (log in with user shail and the password from step 1)
+
+Notes:
+- --server.address 127.0.0.1 keeps port 8505 reachable only through nginx, so the password cannot be bypassed.
+- Needs the latest code on the VM first: cd ~/stockshortlisting && git pull
+- To add it to the mobile launcher, add a link to /dbview/ in mobile/index.html.

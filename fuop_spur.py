@@ -4,6 +4,8 @@ from urllib3.util.retry import Retry
 import time
 import pandas as pd  # Ensure Pandas is installed
 import pgstore  # PostgreSQL 'marketdata' tables
+from sqlalchemy import text
+from db_reader import ENGINE
 import os
 from datetime import datetime
 from typing import Any
@@ -62,7 +64,13 @@ df = pd.json_normalize(jsondata['data'])
 
 df['Time'] = current_time
 df['Date'] = current_date
-pgstore.save(df, 'spur')
+
+# Keep only today's snapshots: clear earlier days, but only once new data is in hand
+if not df.empty:
+    if 'spur' in pgstore.table_names():
+        with ENGINE.begin() as conn:
+            conn.execute(text('DELETE FROM spur WHERE date <> :today'), {"today": current_date})
+    pgstore.save(df, 'spur')
 #bank = df[nfcolumns]
 endtime = datetime.now()
 elapsed = endtime - starttime
