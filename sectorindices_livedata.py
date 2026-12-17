@@ -23,11 +23,12 @@ MAIN_URL = "https://www.nseindia.in"
 API_URL = ("https://www.nseindia.in/api/NextApi/apiClient/marketWatchApi"
            "?functionName=getIndicesData&symbol={symbol}")
 
-dict1 = {"NIFTY AUTO": "NIFTY AUTO",
+dict1 = {"Nifty" : "NIFTY 50"
+         "NIFTY AUTO": "NIFTY AUTO",
+         "NIFTY BANK": "NIFTY BANK",
          "NIFTY CEMENT": "NIFTY CEMENT",
          "NIFTY CHEMICALS": "NIFTY CHEMICALS",
          "NIFTY CONSUMER DURABLES": "NIFTY CONSR DURBL",
-         "NIFTY FINANCIAL SERVICES EX-BANK": "NIFTY FINSEREXBNK",
          "NIFTY FINANCIAL SERVICES 25/50": "NIFTY FINSRV25 50",
          "NIFTY FMCG": "NIFTY FMCG",
          "NIFTY HEALTHCARE INDEX": "NIFTY HEALTHCARE",
