@@ -117,11 +117,41 @@ def update(table, fetch, now):
         print(f"✓ {table}: saved {len(new)} day(s) from {mn} {year}: {', '.join(sorted(new['Date']))}")
 
 
+# Day-on-day change columns added to cm_growth: <col>_chg = today - previous trading day,
+# <col>_pct = that change as % of the previous day (rounded to 2 decimals).
+CHANGE_COLS = {'cm_growth': ['tval', 'tvol', 'notrades']}
+
+
+def add_daily_changes(table):
+    """Recompute the change columns for the whole table and save it back.
+
+    pgstore.save replaces whole rows, so the full rows are written, not only the new
+    columns. Recomputing everything (a few hundred rows) also fills rows that other
+    scripts (backfill_daily.py, cmfno_growth_mulmonths.py) add without these columns.
+    """
+    from db_reader import ENGINE
+    df = pd.read_sql(f'SELECT * FROM "{table}"', ENGINE)
+    if df.empty:
+        return
+    df = df.sort_values('date').reset_index(drop=True)
+    for col in CHANGE_COLS[table]:
+        values = pd.to_numeric(df[col], errors='coerce')
+        prev = values.shift(1)
+        chg = values - prev
+        df[f'{col}_chg'] = chg.round(2) if col != 'notrades' else chg.astype('Int64')
+        df[f'{col}_pct'] = (chg * 100 / prev.where(prev != 0)).round(2)
+    pgstore.save(df, table)
+    last = df.iloc[-1]
+    print(f"✓ {table}: daily changes updated for {len(df)} rows; {last['date']}: "
+          + ", ".join(f"{c} {last[f'{c}_chg']:+} ({last[f'{c}_pct']:+}%)" for c in CHANGE_COLS[table]))
+
+
 # --- MAIN EXECUTION ---
 if __name__ == "__main__":
     now = datetime.now()
     print(f"\n--- cm_fno_growth_daily {now:%Y-%m-%d %H:%M} ---")
     update('cm_growth', fetch_cm_data, now)
+    add_daily_changes('cm_growth')
     update('fno_growth', fetch_fno_data, now)
     # NSE publishes the F&O day later than the cash market; a day it has not published yet
     # is picked up by the next run.
