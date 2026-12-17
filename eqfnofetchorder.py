@@ -1,173 +1,198 @@
+"""Equity + nearest stock-future snapshot for the F&O stocks, every 2 minutes.
+
+NSE calls per stock: getSymbolData, getSymbolDerivativesData, getTradeInfoDerivative
+(plus one home-page visit per run for cookies, not one per stock).
+
+Tables : eq_fu_buysell_qty  every stock in NiftyStocks/fno   (Time = HH:MM:SS at fetch)
+         niftybank          the stocks in NiftyStocks/niftybank, from the same responses
+                            (Time = HH:MM of the run, as nb_funeq_permin.py writes it)
+The bank stocks are fetched once and fill both tables, so NSE is not asked twice in
+the same minute. nb_funeq_permin.py fills niftybank on the odd minutes with the
+functions below.
+"""
 import os
 import time
-import json
-import requests
-import pandas as pd
-import pgstore  # PostgreSQL 'marketdata' tables
-from datetime import datetime
-from requests.adapters import HTTPAdapter
-from requests.packages.urllib3.util.retry import Retry
 from concurrent.futures import ThreadPoolExecutor
-from tqdm import tqdm
+from datetime import datetime
+
+import pandas as pd
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+import pgstore  # PostgreSQL 'marketdata' tables
+from config import BASE_DIR  # machine-specific paths, see config.py
+
+MAIN_URL = "https://www.nseindia.com"
+API = MAIN_URL + "/api/NextApi/apiClient/GetQuoteApi?functionName="
+EQ_URL = API + "getSymbolData&marketType=N&series=EQ&symbol={sym}"
+FNO_URL = API + "getSymbolDerivativesData&symbol={sym}"
+TRADE_URL = API + "getTradeInfoDerivative&symbol={sym}&identifier={ident}"
+
+HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
+                  'Chrome/91.0.4472.124 Safari/537.36',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.5',
+}
+MAX_WORKERS = 10
+
+FNO_TABLE, FNO_LIST = "eq_fu_buysell_qty", "fno"
+BANK_TABLE, BANK_LIST = "niftybank", "niftybank"
+
+FNO_COLS = ["Stock", "Date", "Time", "Tbuy_eq", "Tsell_eq",
+            "Tvalue_eq", "Tvol_eq", "High_eq", "PrChg_eq", "%Prchg_eq", "Ltp_eq", "Vwap_eq", "Ltp_fu",
+            'PrChg_fu', '%Prchg_fu', 'Tsell_fu', 'Tbuy_fu', 'Tvol_fu', 'Tvalue_fu', 'fuOI']
+BANK_COLS = FNO_COLS[:3] + ["fetch_time"] + FNO_COLS[3:]
 
 
-from config import BASE_DIR, BASE_DIR_db  # machine-specific paths, see config.py
+def read_list(name):
+    """Stock symbols from NiftyStocks/<name>, blank lines skipped."""
+    with open(os.path.join(BASE_DIR, "NiftyStocks", name)) as f:
+        return [line.strip() for line in f if line.strip()]
 
-def fetch_stock_data(stock: str):
-    """
-    Fetch equity + derivative data for a given NSE stock symbol.
-    Returns a list of values or Nones if request fails.
-    """
 
-    now = datetime.now()
-    current_year = now.year
-    current_month = now.month
-    #current_month = 4
-    current_time = now.strftime('%H:%M:%S')
-    current_date = now.strftime('%Y-%m-%d')
-
-    encoded_stock = stock.replace('&', '%26')
-    main_url = 'https://www.nseindia.com'
-    qty_url = f"https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolData&marketType=N&series=EQ&symbol={encoded_stock}"
-    fno_url = f'https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolDerivativesData&symbol={encoded_stock}'
-
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-                      'Chrome/91.0.4472.124 Safari/537.36',
-        'Referer': f'https://www.nseindia.com/get-quotes/equity?symbol={encoded_stock}',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5'
-    }
-
+def make_session():
+    """One session per run: the home page is visited once for NSE's cookies."""
     session = requests.Session()
-    retry = Retry(
-        total=2,
-        backoff_factor=1,
-        status_forcelist=[429, 500, 502, 503, 504],
-        allowed_methods=["GET"]
-    )
-    adapter = HTTPAdapter(max_retries=retry)
+    retry = Retry(total=2, backoff_factor=1,
+                  status_forcelist=[429, 500, 502, 503, 504], allowed_methods=["GET"])
+    adapter = HTTPAdapter(max_retries=retry, pool_maxsize=MAX_WORKERS)
     session.mount("https://", adapter)
     session.mount("http://", adapter)
+    session.get(MAIN_URL, headers=HEADERS, timeout=15)
+    time.sleep(1)
+    return session
 
+
+def fetch_raw(session, stock):
+    """(fetched_at, equity json, nearest future's trade json) or None on failure."""
+    fetched_at = datetime.now()
+    sym = stock.replace('&', '%26')
+    headers = dict(HEADERS, Referer=f'{MAIN_URL}/get-quotes/equity?symbol={sym}')
     try:
-        session.get(main_url, headers=headers)
-        time.sleep(1)
-
-        response = session.get(qty_url, headers=headers)
-        response2 = session.get(fno_url, headers=headers)
-        response.raise_for_status()
-        eqjson = response.json()
-        fno = response2.json()
+        resp = session.get(EQ_URL.format(sym=sym), headers=headers, timeout=20)
+        resp.raise_for_status()
+        eq = resp.json()
+        resp = session.get(FNO_URL.format(sym=sym), headers=headers, timeout=20)
+        resp.raise_for_status()
+        fno = resp.json()
 
         # Nearest contract that has not expired yet. Matching on the calendar month
         # broke in the days after month-end expiry (no contract left for that month).
-        today = now.date()
+        today = fetched_at.date()
         upcoming = sorted(
-            (item for item in fno.get('data', [])
+            (item for item in fno.get('data') or []
              if item.get('instrumentType') == 'FUTSTK'
              and datetime.strptime(item['expiryDate'], '%d-%b-%Y').date() >= today),
             key=lambda item: datetime.strptime(item['expiryDate'], '%d-%b-%Y'),
         )
-
-        if upcoming:
-            item = upcoming[0]
-            current_month_identifier = item['identifier']
-            fustk_encoded = current_month_identifier.replace('&', '%26')
-
-            fubuysell_url = (
-                f'https://www.nseindia.com/api/NextApi/apiClient/GetQuoteApi?'
-                f'functionName=getTradeInfoDerivative&symbol={encoded_stock}&identifier={fustk_encoded}'
-            )
-            #it seems new identifier - https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getTradeInfoDerivative&symbol=TCS&identifier=FUTSTKTCS29-12-2026XX0.00"
-            fuorder_resp = session.get(fubuysell_url, headers=headers)
-            fuorder_resp.raise_for_status()
-            fustkjson = fuorder_resp.json()
-
-            listnew = [
-                stock, current_date, current_time,
-                eqjson.get('equityResponse', [{}])[0].get('orderBook', {}).get('totalBuyQuantity', None),
-                eqjson.get('equityResponse', [{}])[0].get('orderBook', {}).get('totalSellQuantity', None),
-                eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedValue', None),
-                eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedVolume', None),
-                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('dayHigh', None),
-                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('change', None),
-                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('pChange', None),
-                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('previousClose', None),
-                eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('averagePrice', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('last', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('change', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('perchange', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('orderBook', {}).get('totalSellQuantity', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('orderBook', {}).get('totalBuyQuantity', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedVolume', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('totalTradedValue', None),
-                fustkjson.get('derivateResponse', [{}])[0].get('tradeInfo', {}).get('openinterest', None)
-            ]
-            return listnew
-
-        # If no matching expiry found
-        return [stock] + [None] * 19
-
-    except requests.exceptions.RequestException as e:
+        if not upcoming:
+            print(f"No live stock future for {stock}")
+            return None
+        ident = upcoming[0]['identifier'].replace('&', '%26')
+        resp = session.get(TRADE_URL.format(sym=sym, ident=ident), headers=headers, timeout=20)
+        resp.raise_for_status()
+        return fetched_at, eq, resp.json()
+    except (requests.exceptions.RequestException, ValueError, KeyError, TypeError) as e:
         print(f"An error occurred for {stock}: {e}")
-        return [stock] + [None] * 19
+        return None
 
-def process_file(filepath, filename):
-    """
-    Process stock data file and store results in PostgreSQL.
-    """
 
-    # Read stock symbols
-    with open(filepath, 'r') as file:
-        stocks = [line.strip().replace('&','%26') for line in file.readlines()]
-        #print (stocks)
-        #stocks = [line.strip() for line in file.readlines()]
+def fetch_all(stocks):
+    """{stock: (fetched_at, eq, fut)} for every stock that answered."""
+    with make_session() as session, ThreadPoolExecutor(MAX_WORKERS) as pool:
+        got = pool.map(lambda s: (s, fetch_raw(session, s)), stocks)
+        return {s: r for s, r in got if r}
 
-    # Fetch data using multi-threading
-    with ThreadPoolExecutor(max_workers=10) as executor:
-        results = list(tqdm(executor.map(fetch_stock_data, stocks), total=len(stocks)))
-        print (len(results))
 
-    # Filter out failed requests (None)
-    results = [res for res in results if res]
+def _first(js, key):
+    return (js.get(key) or [{}])[0] or {}
 
-    # Create DataFrame
-    df = pd.DataFrame(results, columns=[
-        "Stock", "Date", "Time", "Tbuy_eq", "Tsell_eq",
-        "Tvalue_eq", "Tvol_eq", "High_eq", "PrChg_eq", "%Prchg_eq", "Ltp_eq", "Vwap_eq", "Ltp_fu",
-        'PrChg_fu', '%Prchg_fu', 'Tsell_fu', 'Tbuy_fu', 'Tvol_fu', 'Tvalue_fu', 'fuOI'                
-    ])
-    #df['%Prchg_fu'] = round(df['%Prchg_fu'])
-    #df['%Prchg_eq'] = pd.to_numeric(df['%Prchg_eq']).round(2)
-    #df['%Prchg_fu'] = pd.to_numeric(df['%Prchg_fu'], errors='coerce').astype(float).round(2)
-    # Write to PostgreSQL
-    df['Stock'] = df['Stock'].replace('%26', '&', regex=True)
+
+def _part(d, key):
+    return d.get(key) or {}
+
+
+def common_fields(eq, fut):
+    """The fields both tables share: (equity part, future part, before Ltp_eq, after Ltp_eq)."""
+    e, f = _first(eq, 'equityResponse'), _first(fut, 'derivateResponse')
+    return e, f, [
+        _part(e, 'orderBook').get('totalBuyQuantity'),
+        _part(e, 'orderBook').get('totalSellQuantity'),
+        _part(e, 'tradeInfo').get('totalTradedValue'),
+        _part(e, 'tradeInfo').get('totalTradedVolume'),
+        _part(e, 'metaData').get('dayHigh'),
+        _part(e, 'metaData').get('change'),
+        _part(e, 'metaData').get('pChange'),
+    ], [
+        _part(e, 'metaData').get('averagePrice'),
+        _part(f, 'metaData').get('last'),
+        _part(f, 'metaData').get('change'),
+        _part(f, 'metaData').get('perchange'),
+        _part(f, 'orderBook').get('totalSellQuantity'),
+        _part(f, 'orderBook').get('totalBuyQuantity'),
+        _part(f, 'tradeInfo').get('totalTradedVolume'),
+        _part(f, 'tradeInfo').get('totalTradedValue'),
+        _part(f, 'tradeInfo').get('openinterest'),
+    ]
+
+
+def fno_row(stock, fetched_at, eq, fut):
+    """eq_fu_buysell_qty row, as this script has always stored it
+    (Ltp_eq holds metaData.previousClose, unchanged so the table's history stays comparable)."""
+    e, _, before, after = common_fields(eq, fut)
+    return [stock, fetched_at.strftime('%Y-%m-%d'), fetched_at.strftime('%H:%M:%S'),
+            *before, _part(e, 'metaData').get('previousClose'), *after]
+
+
+def bank_row(stock, run_start, eq, fut):
+    """niftybank row, as nb_funeq_permin.py has always stored it
+    (Time = run minute, fetch_time = NSE's future timestamp, Ltp_eq = live last price)."""
+    e, f, before, after = common_fields(eq, fut)
+    parts = str(f.get('lastUpdateTime') or '').split()
+    fetch_time = parts[1] if len(parts) > 1 else None
+    return [stock, run_start.strftime('%Y-%m-%d'), run_start.strftime('%H:%M'), fetch_time,
+            *before, _part(e, 'tradeInfo').get('lastPrice'), *after]
+
+
+def save_fno(results, stocks):
+    rows = [fno_row(s, *results[s]) for s in stocks if s in results]
+    df = pd.DataFrame(rows, columns=FNO_COLS).drop_duplicates(subset=['Stock', 'Date', 'Time'])
+    if df.empty:
+        print(f"Nothing to save to {FNO_TABLE}")
+        return
+    pgstore.save(df, FNO_TABLE)
+    print(f"Saved {len(df)} of {len(stocks)} stocks to {FNO_TABLE}")
+
+
+def save_banks(results, banks, run_start):
+    rows = [bank_row(s, run_start, *results[s][1:]) for s in banks if s in results]
+    df = pd.DataFrame(rows, columns=BANK_COLS)
+    if df.empty:
+        print(f"Nothing to save to {BANK_TABLE}")
+        return
+    df['%Prchg_fu'] = pd.to_numeric(df['%Prchg_fu'], errors='coerce').astype(float).round(2)
     df = df.drop_duplicates(subset=['Stock', 'Date', 'Time'])
-    pgstore.save(df, "eq_fu_buysell_qty")  # filename is only the stock list
-    print ("The total columns and row save to db",df.shape)
-    return df
+    pgstore.save(df, BANK_TABLE)
+    print(f"Saved {len(df)} of {len(banks)} stocks to {BANK_TABLE}")
+
+
+def print_elapsed(starttime):
+    elapsed = (datetime.now() - starttime).total_seconds()
+    print(f"The time taken to complete the task is {int(elapsed // 60)}:{int(elapsed % 60):02d}."
+          f"{int((elapsed % 1) * 1000):03d}")
+
 
 if __name__ == "__main__":
     starttime = datetime.now()
     print(f"* Task started at {starttime} *****")
-    #files_to_process = ["fno"]
-    files_to_process = ["fno"]
-
-    for filename in files_to_process:
-        filepath = os.path.join(BASE_DIR,"NiftyStocks",filename)
-        if os.path.exists(filepath):
-            process_file(filepath, filename)
-        else:
-            print(f"File not found: {filepath}")
-    print(f"***** Script completed successfully *****")
-    endtime = datetime.now()
-    elapsed = endtime - starttime
-
-# total seconds as float
-    total_seconds = elapsed.total_seconds()
-# minutes and seconds
-    minutes = int(total_seconds // 60)
-    seconds = int(total_seconds % 60)
-    milliseconds = int((total_seconds - int(total_seconds)) * 1000)
-    print(f"The time taken to complete the task is {minutes}:{seconds:02d}.{milliseconds:03d}")
+    fno = read_list(FNO_LIST)
+    banks = read_list(BANK_LIST)
+    # Banks first, so their niftybank rows are as close to the run minute as possible
+    order = banks + [s for s in fno if s not in banks]
+    results = fetch_all(order)
+    save_fno(results, fno)
+    save_banks(results, banks, starttime)
+    print(f"***** Script completed successfully: {len(results)} of {len(order)} stocks *****")
+    print_elapsed(starttime)
