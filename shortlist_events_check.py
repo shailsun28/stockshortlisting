@@ -97,7 +97,8 @@ def num(x):
         return None
 
 
-def latest_shortlists(folder, top):
+def latest_shortlists(folder, top, extra=()):
+    """Latest shortlist CSV per index: List, Stock, dly_RTO, prchg% plus any `extra` columns that exist."""
     frames = []
     for idx in INDICES:
         files = sorted(glob.glob(os.path.join(folder, f"shortlisted_{idx}-*.csv")))
@@ -109,7 +110,7 @@ def latest_shortlists(folder, top):
             df = df.head(top)
         df.insert(0, "List", idx)
         print(f"{idx}: {len(df)} stocks from {os.path.basename(files[-1])}")
-        frames.append(df[["List", "Stock", "dly_RTO", "prchg%"]])
+        frames.append(df[["List", "Stock", "dly_RTO", "prchg%"] + [c for c in extra if c in df.columns]])
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 

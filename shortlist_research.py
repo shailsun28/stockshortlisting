@@ -20,10 +20,20 @@ back-tested and is not a buy/sell signal: read the Positives / RedFlags and the 
   Today: OI change and price      OI up >5% with price up (long build-up) +5, with price down (short build-up) -5
   Today: 52-week high / low       +5 / -5
   Today: NSE top gainer / loser   +3 / -3
+  Today: traded value vs 10-day   pace-adjusted value >= 3x the 10-day average: price up +5, price down -5
   Surveillance (ASM/GSM/band cut) -15
   Promoter pledge                 >5%: -10      >20%: -15
   Negative latest ROE             -5
   Negative latest operating cash flow   -5 (normal for insurers / NBFCs: check before reading it as a flag)
+
+VALUE / VOLUME MULTIPLES. Today's traded value (Tval, Rs cr) and volume (Tvol) from the shortlist CSV
+are divided by the average daily value / volume of the last 5, 10 and 21 completed days (sma_vol table):
+  Val_x5 / Val_x10 / Val_x21, Vol_x5 / Vol_x10 / Vol_x21   multiple of the average full day so far
+  pace                                   375 / minutes traded (09:15 -> capTime), e.g. 6.25 at 10:15, 1.0 at 15:30
+  Val_pace10 / Vol_pace10                x10 multiple scaled to a full day = today's pace vs a normal day
+  VolLabel                               2x / 3x / 5x / 10x+ from Val_pace10
+The pace assumes even trading through the day; real volume is heavier at the open and close, so early
+runs (10:15, 11:15) overstate the pace somewhat. Not available with --symbols (no live Tval/Tvol).
 
 Usage:
   python3 shortlist_research.py                     # latest shortlist, saves the CSV
@@ -42,10 +52,51 @@ from datetime import date, datetime
 import pandas as pd
 import requests
 
+from sqlalchemy import text
+
 import mc_shortlist_check as mc
 import shortlist_events_check as nse
 
 OUT_DIR = nse.SHORTLIST_DIR
+DAY_MINUTES = 375          # 09:15 -> 15:30
+
+
+# ---------------------------------------------------------------- value / volume vs averages
+def volume_multiples(shortlist):
+    """{stock: {...multiples...}} using today's Tval/Tvol from the shortlist and sma_vol history."""
+    if not {"Tval", "Tvol"} <= set(shortlist.columns):
+        return {}
+    from db_reader import ENGINE        # imported here so the rest works without the database
+    q = text("""SELECT stock, date, vol, val_cr FROM (
+                    SELECT *, row_number() OVER (PARTITION BY stock ORDER BY date DESC) AS rn
+                    FROM sma_vol WHERE stock = ANY(:s) AND date < :today) t
+                WHERE rn <= 21""")
+    with ENGINE.connect() as c:
+        h = pd.read_sql_query(q, c, params={"s": list(shortlist["Stock"]), "today": date.today().isoformat()})
+    h = h.sort_values("date", ascending=False)
+    out = {}
+    for _, r in shortlist.iterrows():
+        g = h[h["stock"] == r["Stock"]]
+        if g.empty or pd.isna(r.get("Tval")):
+            continue
+        rec = {}
+        for n in (5, 10, 21):
+            val_avg, vol_avg = g["val_cr"].head(n).mean(), g["vol"].head(n).mean()
+            rec[f"Val_x{n}"] = round(r["Tval"] / val_avg, 2) if val_avg else None
+            rec[f"Vol_x{n}"] = round(r["Tvol"] / vol_avg, 2) if vol_avg else None
+        try:
+            hh, mm = map(int, str(r.get("capTime")).split(":")[:2])
+            minutes = min(DAY_MINUTES, max(15, (hh * 60 + mm) - (9 * 60 + 15)))
+        except (ValueError, TypeError):
+            minutes = DAY_MINUTES
+        rec["pace"] = round(DAY_MINUTES / minutes, 2)
+        for k in ("Val", "Vol"):
+            if rec.get(f"{k}_x10") is not None:
+                rec[f"{k}_pace10"] = round(rec[f"{k}_x10"] * rec["pace"], 1)
+        p = rec.get("Val_pace10") or 0
+        rec["VolLabel"] = "10x+" if p >= 10 else "5x+" if p >= 5 else "3x+" if p >= 3 else "2x+" if p >= 2 else "<2x"
+        out[r["Stock"]] = rec
+    return out
 
 
 # ---------------------------------------------------------------- data collection
@@ -60,11 +111,18 @@ def collect(shortlist, a):
         with open(mc.MAP_FILE) as f:
             cache = json.load(f)
 
+    try:
+        vols = volume_multiples(shortlist)
+    except Exception as e:
+        print(f"  value/volume multiples skipped: {type(e).__name__}: {e}")
+        vols = {}
     rows = []
     for i, r in shortlist.iterrows():
         sym = r["Stock"]
         print(f"  {i + 1}/{len(shortlist)} {sym}", flush=True)
-        row = {"List": r["List"], "Stock": sym, "dly_RTO": r.get("dly_RTO"), "prchg%": r.get("prchg%")}
+        row = {"List": r["List"], "Stock": sym, "dly_RTO": r.get("dly_RTO"), "prchg%": r.get("prchg%"),
+               "capTime": r.get("capTime"), "Tval": r.get("Tval"), "Tvol": r.get("Tvol")}
+        row.update(vols.get(sym, {}))
         # NSE
         try:
             per = nse.stock_lookups(ns, sym, today, a)
@@ -169,6 +227,13 @@ def score_row(r):
 
     # today's market activity
     price = first_num(r.get("prchg%"))
+    vp = r.get("Val_pace10")
+    if vp is not None and not pd.isna(vp) and vp >= 3 and price:
+        detail = f"value {r.get('Val_x10')}x 10-day avg (pace {vp}x) on price {price:+.2f}%"
+        if price > 0:
+            add(5, "high-volume up move: " + detail, True)
+        else:
+            add(-5, "high-volume selling: " + detail, False)
     oi = re.search(r"OI ([+-][\d.]+)%", str(r.get("OISpurt") or ""))
     if oi and price is not None and float(oi.group(1)) > 5:
         if price > 0:
@@ -227,7 +292,7 @@ def main():
         shortlist = pd.DataFrame({"List": "given", "Stock": [x.strip().upper() for x in a.symbols.split(",") if x.strip()],
                                   "dly_RTO": None, "prchg%": None})
     else:
-        shortlist = nse.latest_shortlists(a.dir, a.top)
+        shortlist = nse.latest_shortlists(a.dir, a.top, extra=("Tval", "Tvol", "capTime"))
     if shortlist.empty:
         return
     print("Collecting NSE and Moneycontrol data ...")
@@ -237,6 +302,8 @@ def main():
 
     df = pd.DataFrame(rows).sort_values("Score", ascending=False)
     first = ["List", "Stock", "name", "Score", "Positives", "RedFlags", "Events", "ScoreDetail", "dly_RTO", "prchg%",
+             "capTime", "VolLabel", "pace", "Val_pace10", "Vol_pace10", "Val_x5", "Val_x10", "Val_x21",
+             "Vol_x5", "Vol_x10", "Vol_x21", "Tval", "Tvol",
              "ltp", "tgt_mean", "tgt_low", "tgt_high", "upside%", "rating", "analysts", "mc_score", "mc_insight",
              "essentials", "swot", "Promoter%", "Promoter_qoq", "FII%", "FII_qoq", "DII%", "DII_qoq", "pledge%"]
     df = df[[c for c in first if c in df] + [c for c in df.columns if c not in first]]
@@ -247,7 +314,8 @@ def main():
 
     print(f"\nRanking ({started:%d-%b-%Y %H:%M}). Score is an untested rule set (see --help), not a buy/sell signal.\n")
     with pd.option_context("display.width", 250, "display.max_colwidth", 40):
-        view = df[["Stock", "List", "Score", "prchg%", "ltp", "tgt_mean", "upside%", "rating", "mc_score", "essentials"]]
+        view = df[[c for c in ("Stock", "List", "Score", "prchg%", "VolLabel", "Val_x10", "Val_pace10", "ltp",
+                               "tgt_mean", "upside%", "rating", "mc_score", "essentials") if c in df]]
         print(view.to_string(index=False))
     for _, r in df.iterrows():
         print(f"\n{r['Stock']}  score {r['Score']}  ({r['List']})")
