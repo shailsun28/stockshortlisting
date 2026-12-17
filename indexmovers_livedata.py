@@ -23,7 +23,7 @@ import pgstore  # PostgreSQL 'marketdata' tables
 MAIN_URL = "https://www.nseindia.in"
 API_URL = ("https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi"
            "?functionName=getContributionData&&index={index}&&noofrecords=0&&flag=1")
-INDICES = ["NIFTY BANK"]
+INDICES = ["NIFTY BANK", "NIFTY 50"]
 TABLE = "index_movers"
 pgstore.KEYS[TABLE] = ["indexname", "symbol", "date", "time"]
 
