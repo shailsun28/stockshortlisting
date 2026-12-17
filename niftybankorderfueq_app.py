@@ -75,6 +75,61 @@ def buysell_fno_func(stock: str):
     alldf = alldf[newcol]
     return alldf
 
+SCALE_AUTO = "Auto (scale value / volume / price groups)"
+SCALE_RAW = "Raw values"
+SCALE_REL = "Scaled (each bank / its own largest value)"
+SCALE_GROUPS = {"Value Change (cr)", "Volume Change", "Price Change"}   # amounts differ a lot between banks
+
+
+@st.cache_data(ttl=55)
+def load_all_banks(stocks: tuple):
+    """Today's buy/sell data for every bank in one frame, with DateTime and TimeOnly added."""
+    frames = []
+    for stock in stocks:
+        d = buysell_fno_func(stock)
+        if d.empty:
+            continue
+        d = d.copy()
+        d['DateTime'] = pd.to_datetime(d['Date'].astype(str) + " " + d['Time'].astype(str), errors="coerce")
+        d['TimeOnly'] = d['DateTime'].dt.strftime("%H:%M")
+        d['Volchg_eq'] = round(d['Volchg_eq'] / 1000, 2)
+        frames.append(d)
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def bank_chart(df, col, title, scaled, clip_extremes, height=330):
+    """One chart with every bank as a line. scaled: each bank is divided by its own largest |value|
+    (x100) so small and large banks share one axis. The y-axis is fitted to the data."""
+    d = df[['Stock', 'DateTime', 'TimeOnly', col]].dropna(subset=[col, 'DateTime']).copy()
+    if d.empty:
+        return None
+    if scaled:
+        largest = d.groupby('Stock')[col].transform(lambda x: x.abs().max()).replace(0, np.nan)
+        d['value'] = (d[col] * 100 / largest).round(2)
+    else:
+        d['value'] = d[col]
+    d = d.dropna(subset=['value'])
+    if d.empty:
+        return None
+    lo, hi = float(d['value'].min()), float(d['value'].max())
+    if clip_extremes:   # a single spike should not flatten every other bank
+        lo, hi = float(d['value'].quantile(0.01)), float(d['value'].quantile(0.99))
+    pad = (hi - lo) * 0.10 or 1
+    tooltip = [alt.Tooltip('Stock:N'), alt.Tooltip('TimeOnly:N', title='Time'),
+               alt.Tooltip(f'{col}:Q', title=col, format=',.2f')]
+    if scaled:
+        tooltip.append(alt.Tooltip('value:Q', title='scaled %', format='.1f'))
+    return (alt.Chart(d, title=title)
+            .mark_line(clip=True, point=alt.OverlayMarkDef(size=14))
+            .encode(x=alt.X('DateTime:T', title=None, axis=alt.Axis(format='%H:%M')),
+                    y=alt.Y('value:Q', title="% of the bank's own largest value" if scaled else col,
+                            scale=alt.Scale(domain=[lo - pad, hi + pad], zero=False, nice=False)),
+                    color=alt.Color('Stock:N', scale=alt.Scale(scheme='tableau20'), legend=alt.Legend(title='Bank')),
+                    tooltip=tooltip)
+            .properties(height=height)
+            .interactive())
+
+
 @st.cache_data
 def shortlist_func(stock: str):
     """
@@ -342,9 +397,10 @@ if selected_stock:
 
 # --- Tab 3 ---
     with tab3:
-        st.subheader("All Bank Nifty Stocks (Grouped Metrics with Independent Scaling)")    
+        st.subheader("All Bank Nifty Stocks - one panel per metric group")
 
-        # Define grouped chart specs: each entry is (columns, colors, title)
+        # Grouped chart specs: each entry is (columns, colors, title). Every selected group becomes one
+        # panel that draws ALL banks together (one chart per column of the group, one line per bank).
         chart_groups = [
             (["%Prchg_eq", "%Prchg_fu"], ["blue", "orange"], "% Price Change"),
             (["Valchg_eq", "Valchg_fu"], ["blue", "orange"], "Value Change (cr)"),
@@ -352,55 +408,33 @@ if selected_stock:
             (["bsd%_eq", "bsd%_fu"], ["blue", "orange"], "Buy-Sell Diff"),
             (["tot%_eq", "tot%_fu"], ["blue", "orange"], "Total Buy-Sell %"),
             (["PrChg_eq", "PrChg_fu"], ["orange", "blue"], "Price Change"),
-        ]   
+        ]
 
-        # Sidebar multiselect for groups
         group_options = [g[2] for g in chart_groups]
-        selected_groups = st.multiselect(
+        left, right = st.columns([3, 2])
+        selected_groups = left.multiselect(
             "Select metric groups to plot:",
             group_options,
             default=[group_options[0]]
-        )   
+        )
+        scale_mode = right.selectbox("Scale:", [SCALE_AUTO, SCALE_RAW, SCALE_REL])
+        banks_shown = st.multiselect("Banks to show:", list(fno_stocks), default=list(fno_stocks))
+        clip_extremes = st.checkbox("Clip extreme spikes (fit the axis to the 1st-99th percentile)", value=True)
 
-        # Loop through all stocks (or change to [selected_stock] if you only want one)
-        for stock in fno_stocks:
-            st.markdown(f"##### {stock}")
-            df_all = buysell_fno_func(stock)
-            if not df_all.empty:
-                # Combine Date + Time into full DateTime
-                df_all['DateTime'] = pd.to_datetime(
-                    df_all['Date'].astype(str) + " " + df_all['Time'].astype(str),
-                    errors="coerce"
-                )
-                #df_all = df_all[df_all['DateTime'].dt.time >= pd.to_datetime("09:17").time()]
-                # Extract just the time string for tooltip
-                df_all['TimeOnly'] = pd.to_datetime(df_all['Time'], errors="coerce").dt.strftime("%H:%M")   
-
-                if "Volchg_eq" in df_all.columns:
-                    df_all['Volchg_eq'] = round(df_all['Volchg_eq'] / 1000, 2)  
-
-                plot_df = df_all.reset_index(drop=True) 
-
-                # Loop through each selected group
-                for cols, colors, title in chart_groups:
-                    if title in selected_groups:
-                        layers = []
-                        for col, color in zip(cols, colors):
-                            if col in plot_df.columns:
-                                layers.append(
-                                    alt.Chart(plot_df)
-                                    .mark_line(point=True)
-                                    .encode(
-                                        x=alt.X("DateTime:T", title="DateTime"),
-                                        y=alt.Y(f"{col}:Q", scale=alt.Scale(zero=False)),  # independent scaling
-                                        color=alt.value(color),
-                                        tooltip=["Stock", "TimeOnly", col]
-                                    )
-                                )
-                        if layers:
-                            chart = alt.layer(*layers).resolve_scale(y='independent').properties(
-                                width=800, height=250, title=f"{title} for {stock}"
-                            )
-                            st.altair_chart(chart, use_container_width=True)
-            else:
-                st.warning(f"No BuySell data found for {stock}")
+        all_df = load_all_banks(tuple(fno_stocks))
+        if all_df.empty:
+            st.warning("No BuySell data found for any bank today")
+        else:
+            all_df = all_df[all_df['Stock'].isin(banks_shown)]
+            for cols, colors, title in chart_groups:
+                if title not in selected_groups:
+                    continue
+                scaled = scale_mode == SCALE_REL or (scale_mode == SCALE_AUTO and title in SCALE_GROUPS)
+                with st.container(border=True):     # one panel for the whole group
+                    st.markdown(f"#### {title}" + ("  ·  each bank scaled to its own largest value (100 = its biggest move)"
+                                                   if scaled else ""))
+                    for col in cols:
+                        if col in all_df.columns:
+                            chart = bank_chart(all_df, col, f"{title} - {col}", scaled, clip_extremes)
+                            if chart is not None:
+                                st.altair_chart(chart, use_container_width=True)
