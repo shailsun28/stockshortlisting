@@ -122,6 +122,18 @@ def parse_time(df, fmt):
 # -----------------------------
 # Chart Helpers
 # -----------------------------
+# Columns that are price LEVELS: zoom the y-axis to the data range instead of starting at 0
+ZOOM_COLS = {"Totavg", "LTP", "Chgavg"}
+
+def y_scale(series, column):
+    """Zoomed y-axis for level-type columns, Altair default for change-type columns."""
+    s = series.dropna()
+    if column in ZOOM_COLS and len(s) > 1:
+        lo, hi = float(s.min()), float(s.max())
+        pad = (hi - lo) * 0.10 or abs(hi) * 0.001   # 10% margin; fallback when the line is flat
+        return alt.Scale(domain=[lo - pad, hi + pad], zero=False, nice=False)
+    return alt.Scale()
+
 def plot_column_last_n_days(df, column, label, color="blue", fmt="%H:%M:%S", n=1):    
     if "Date" not in df.columns or column not in df.columns:
         return
@@ -143,7 +155,7 @@ def plot_column_last_n_days(df, column, label, color="blue", fmt="%H:%M:%S", n=1
             .mark_line(point=True)
             .encode(
                 x="DateTime:T",
-                y=alt.Y(f"{column}:Q", scale=alt.Scale()),  # let Altair autoscale
+                y=alt.Y(f"{column}:Q", scale=y_scale(day_df[column], column)),  # zoomed for level columns
                 color=alt.value(color),
                 tooltip=[
                     alt.Tooltip(f"{column}:Q", title="Value"),
@@ -152,6 +164,7 @@ def plot_column_last_n_days(df, column, label, color="blue", fmt="%H:%M:%S", n=1
                     ]
             )
             .properties(width=800, height=200)
+            .interactive()   # scroll to zoom, drag to pan
         )
         st.altair_chart(chart, use_container_width=True)
 
