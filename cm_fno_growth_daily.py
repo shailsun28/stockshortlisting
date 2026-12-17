@@ -82,44 +82,47 @@ def fetch_fno_data(year, month):
     #df['Date'] = df['Date'].strftime('%Y-%m-%d')
     return df
 
+def saved_dates(table):
+    """Dates already in a table, as 'YYYY-MM-DD' strings."""
+    from sqlalchemy import text
+    from db_reader import ENGINE
+    with ENGINE.connect() as conn:
+        return {str(r[0])[:10] for r in conn.execute(text(f'SELECT DISTINCT date FROM "{table}"'))}
+
+
+def months_to_check(now):
+    """Current month, plus the previous one in the first week (its last days may still be missing)."""
+    months = [(now.year, now.strftime('%b'))]
+    if now.day <= 7:
+        prev = now.replace(day=1) - timedelta(days=1)
+        months.insert(0, (prev.year, prev.strftime('%b')))
+    return months
+
+
+def update(table, fetch, now):
+    """Save every date NSE has that the table is missing, plus today's row (refreshed)."""
+    today_str = now.strftime('%Y-%m-%d')
+    have = saved_dates(table)
+    for year, mn in months_to_check(now):
+        try:
+            data = fetch(year, mn)
+        except Exception as e:
+            print(f"! {table}: could not fetch {mn} {year}: {e}")
+            continue
+        new = data[~data['Date'].isin(have) | (data['Date'] == today_str)]
+        if new.empty:
+            print(f"  {table}: {mn} {year} up to date (NSE has up to {data['Date'].max()})")
+            continue
+        pgstore.save(new, table)
+        print(f"✓ {table}: saved {len(new)} day(s) from {mn} {year}: {', '.join(sorted(new['Date']))}")
+
+
 # --- MAIN EXECUTION ---
 if __name__ == "__main__":
     now = datetime.now()
-    curr_mn = now.strftime('%b')  # e.g., 'Jan'
-    curr_yr_short = now.strftime('%y')  # e.g., '26'
-    curr_yr_long = now.strftime('%Y')   # e.g., '2026'
-    today_str = now.strftime('%Y-%m-%d') # e.g., '2026-Jan-08'
-
-              
-    try:
-        print(f"\n--- Processing {curr_mn} {curr_yr_long} ---")
-        
-        # 1. Fetch CM Data
-        cmdata = fetch_cm_data(curr_yr_long, curr_mn)
-        cm_today = cmdata[cmdata['Date'] == today_str]
-        if not cm_today.empty:
-            print(f"✓ Fetched {len(cm_today)} CM records.")
-            # Save to DB logic here:
-            pgstore.save(cm_today, 'cm_growth')
-            #pgstore.save(cmdata, 'cm_growth')
-        else:
-            print(f"! No CM data for {curr_mn}.")
-
-        # 2. Fetch FnO Data
-        fnodata = fetch_fno_data(curr_yr_long, curr_mn)
-        #target_date = target_date - timedelta(1)
-        #yday = now - timedelta(1)
-        #today_str = yday.strftime('%Y-%m-%d')
-        fno_today = fnodata[fnodata['Date'] == today_str]
-        if not fnodata.empty:
-            print(f"✓ Fetched {len(fno_today)} F&O records.")
-            # Save to DB logic here:
-            #pgstore.save(fnodata, 'fno_growth')
-            pgstore.save(fno_today, 'fno_growth')
-        else:
-            print(f"! No F&O data for {curr_mn}.")
-
-    except Exception as e:
-        print(f"Error processing {curr_mn}: {e}")
-        #continue # Skip to next month if one fails
-    print ("*** Successfully complete the Task ***")
+    print(f"\n--- cm_fno_growth_daily {now:%Y-%m-%d %H:%M} ---")
+    update('cm_growth', fetch_cm_data, now)
+    update('fno_growth', fetch_fno_data, now)
+    # NSE publishes the F&O day later than the cash market; a day it has not published yet
+    # is picked up by the next run.
+    print("*** Successfully complete the Task ***")
