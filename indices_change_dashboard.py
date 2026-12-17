@@ -122,17 +122,28 @@ def parse_time(df, fmt):
 # -----------------------------
 # Chart Helpers
 # -----------------------------
-# Columns that are price LEVELS: zoom the y-axis to the data range instead of starting at 0
+# Columns that are cumulative / level values: zoom the y-axis instead of starting at 0.
+# Totavg is a running average (Tval/Tvol), so it is unstable right after the open and then barely
+# moves; the range is therefore chosen from the data AFTER the first SETTLE_MIN minutes and the
+# opening spike is clipped at the edge of the chart.
 ZOOM_COLS = {"Totavg", "LTP", "Chgavg"}
+SETTLE_MIN = 30
 
-def y_scale(series, column):
+def y_scale(day_df, column):
     """Zoomed y-axis for level-type columns, Altair default for change-type columns."""
-    s = series.dropna()
-    if column in ZOOM_COLS and len(s) > 1:
-        lo, hi = float(s.min()), float(s.max())
-        pad = (hi - lo) * 0.10 or abs(hi) * 0.001   # 10% margin; fallback when the line is flat
-        return alt.Scale(domain=[lo - pad, hi + pad], zero=False, nice=False)
-    return alt.Scale()
+    if column not in ZOOM_COLS:
+        return alt.Scale()
+    s = day_df[column].dropna()
+    if "DateTime" in day_df.columns and len(s) > 1:
+        t0 = day_df["DateTime"].min()
+        settled = day_df.loc[day_df["DateTime"] >= t0 + pd.Timedelta(minutes=SETTLE_MIN), column].dropna()
+        if len(settled) >= 5:
+            s = settled
+    if len(s) < 2:
+        return alt.Scale()
+    lo, hi = float(s.min()), float(s.max())
+    pad = (hi - lo) * 0.15 or abs(hi) * 0.001   # 15% margin; fallback when the line is flat
+    return alt.Scale(domain=[lo - pad, hi + pad], zero=False, nice=False)
 
 def plot_column_last_n_days(df, column, label, color="blue", fmt="%H:%M:%S", n=1):    
     if "Date" not in df.columns or column not in df.columns:
@@ -152,10 +163,10 @@ def plot_column_last_n_days(df, column, label, color="blue", fmt="%H:%M:%S", n=1
         st.markdown(f"#### {label} - {column} ({d})")
         chart = (
             alt.Chart(day_df)
-            .mark_line(point=True)
+            .mark_line(point=True, clip=True)   # clip=True: points outside the zoomed range are cut off
             .encode(
                 x="DateTime:T",
-                y=alt.Y(f"{column}:Q", scale=y_scale(day_df[column], column)),  # zoomed for level columns
+                y=alt.Y(f"{column}:Q", scale=y_scale(day_df, column)),  # zoomed for level columns
                 color=alt.value(color),
                 tooltip=[
                     alt.Tooltip(f"{column}:Q", title="Value"),
