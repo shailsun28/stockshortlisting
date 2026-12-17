@@ -15,6 +15,7 @@
 
 #hourly run script.
 11 10-15 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/fetchnshortlist_hrly.py >> /tmp/fetchnshortlist_hrly.log 2>&1
+15 10-15 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/shortlist_research.py >> /tmp/shortlist_research.log 2>&1
 
 #Daily Script to Run
 0 19 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/marketstats_daily.py >> /tmp/marketstats_daily.log 2>&1
