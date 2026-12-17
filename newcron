@@ -18,6 +18,7 @@
 
 #Daily Script to Run
 0 19 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/marketstats_daily.py >> /tmp/marketstats_daily.log 2>&1
+30 19 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/dailysectorwise.py >> /tmp/dailysectorwise.log 2>&1
 0 20 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/dailymcap.py >> /tmp/dailymcap_cron.log 2>&1
 1 20 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/bhavcopytoposgre.py >> /tmp/bhavcopytoposgre_cron.log 2>&1
 5 20 * * 1-5 /usr/bin/python3 /home/shail/stockshortlisting/get_earning_date.py >> /tmp/get_earning_date_cron.log 2>&1
