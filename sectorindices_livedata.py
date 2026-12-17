@@ -23,7 +23,7 @@ MAIN_URL = "https://www.nseindia.in"
 API_URL = ("https://www.nseindia.in/api/NextApi/apiClient/marketWatchApi"
            "?functionName=getIndicesData&symbol={symbol}")
 
-dict1 = {"Nifty" : "NIFTY 50"
+dict1 = {"Nifty" : "NIFTY 50",
          "NIFTY AUTO": "NIFTY AUTO",
          "NIFTY BANK": "NIFTY BANK",
          "NIFTY CEMENT": "NIFTY CEMENT",
@@ -50,8 +50,7 @@ dict1 = {"Nifty" : "NIFTY 50"
 
 COLUMNS = ['symbol', 'pChange', 'lastPrice', 'dayHigh', 'dayLow', 'advances', 'declines',
            'totalTradedValue', 'totalTradedVolume', 'change',
-           'previousClose', 'lastUpdateTime', 'nearWKH', 'nearWKL',
-           'perChange30d']
+           'lastUpdateTime']
 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
