@@ -1,15 +1,13 @@
-"""Compare today's market turnover snapshots with the previous trading day.
+"""Compare each of today's market turnover snapshots with the previous trading day's full-day total.
 
 Reads  : mintov_eq  (minute snapshots; raw rupees / shares)
          tov_eq     (end-of-day totals; value and volume in lakh)
 Writes : eq_tov_cmp (PostgreSQL 'marketdata'), one row per instrument per snapshot.
          Key = (instrument, date, time), so re-running replaces rows instead of duplicating them.
 
-For every snapshot it stores the figures (value / volume in lakh, trades, average trade in Rs) and
-compares them with the previous trading day in two ways:
-  *_pct_eod   - snapshot as % of the previous day's FULL-DAY total (from tov_eq)
-  *_pct_same  - snapshot as % of the previous day's snapshot at the same clock time
-                (latest earlier snapshot, at most TOL_MIN minutes before; empty if none)
+For every snapshot it stores the figures (value / volume in lakh, trades, average trade in Rs), the
+previous trading day's end-of-day figures, and each snapshot as a percentage of them (*_pct_eod).
+Example: value_pct_eod = 73.7 means the snapshot's value so far is 73.7% of yesterday's full-day value.
 
 Usage:  python3 eq_tov_cmp.py              latest date in mintov_eq
         python3 eq_tov_cmp.py --date 2026-12-17
@@ -27,15 +25,9 @@ from db_reader import ENGINE
 
 TABLE = "eq_tov_cmp"
 pgstore.KEYS[TABLE] = ["instrument", "date", "time"]   # so a re-run replaces instead of duplicating
-TOL_MIN = 10                                            # max age of the "same time yesterday" snapshot
 
-# measure -> (name in output, column in the snapshot frame)
+# measure name -> column in the snapshot frame
 MEASURES = {"avgtrade": "avgtrade", "trades": "nooftrades", "value": "value_lac", "volume": "volume_lac"}
-
-
-def minutes(hhmm: pd.Series) -> pd.Series:
-    parts = hhmm.str.split(":", expand=True).astype(int)
-    return parts[0] * 60 + parts[1]
 
 
 def pct(a: pd.Series, b: pd.Series) -> pd.Series:
@@ -52,7 +44,6 @@ def snapshots(conn, day: str) -> pd.DataFrame:
     df["value_lac"] = df["value"] / 1e5
     df["volume_lac"] = df["volume"] / 1e5
     df["avgtrade"] = df["averagetrade"]
-    df["m"] = minutes(df["time"]) if len(df) else pd.Series(dtype=int)
     return df.drop(columns=["value", "volume", "averagetrade"])
 
 
@@ -69,30 +60,15 @@ def build(day: str) -> pd.DataFrame:
             "SELECT instrument, nooftrades, averagetrade, value_lac, volume_lac "
             "FROM tov_eq WHERE date = :d"), conn, params={"d": prev_date}).rename(
             columns={"averagetrade": "avgtrade"})
-        prev = snapshots(conn, prev_date)
 
-    out = today.drop(columns=["m"]).copy()
+    out = today.copy()
     out["prev_date"] = prev_date
     out = out.merge(eod.rename(columns={c: f"prev_{c}_eod" for c in MEASURES.values()}),
                     on="instrument", how="left")
-
-    # previous day's snapshot at (or just before) the same clock time
-    if not prev.empty:
-        same = pd.merge_asof(
-            today.sort_values("m")[["instrument", "time", "m"]],
-            prev.sort_values("m")[["instrument", "m"] + list(MEASURES.values())],
-            on="m", by="instrument", direction="backward", tolerance=TOL_MIN)
-        same = same.rename(columns={c: f"prev_{c}_same" for c in MEASURES.values()}).drop(columns=["m"])
-        out = out.merge(same, on=["instrument", "time"], how="left")
-    else:
-        for c in MEASURES.values():
-            out[f"prev_{c}_same"] = np.nan
-
     for name, col in MEASURES.items():
         out[f"{name}_pct_eod"] = pct(out[col], out[f"prev_{col}_eod"])
-        out[f"{name}_pct_same"] = pct(out[col], out[f"prev_{col}_same"])
     out = out.rename(columns={"nooftrades": "trades"})
-    out = out.rename(columns={f"prev_{c}_{k}": f"prev_{n}_{k}" for n, c in MEASURES.items() for k in ("eod", "same")})
+    out = out.rename(columns={f"prev_{c}_eod": f"prev_{n}_eod" for n, c in MEASURES.items()})
     return out.round(2)
 
 

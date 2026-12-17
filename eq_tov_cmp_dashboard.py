@@ -1,6 +1,8 @@
-"""Streamlit dashboard: today's market turnover vs the previous trading day.
+"""Streamlit dashboard: each turnover snapshot as a percentage of the previous trading day's full-day total.
 
-Reads the eq_tov_cmp table written by eq_tov_cmp.py (itself built from mintov_eq and tov_eq).
+Reads the eq_tov_cmp table written by eq_tov_cmp.py (built from mintov_eq and tov_eq).
+Every chart shows today's snapshots as % of yesterday's END-OF-DAY figure; the dashed 100% line is
+yesterday's full-day total.
 Run:  streamlit run eq_tov_cmp_dashboard.py
 """
 import altair as alt
@@ -10,9 +12,9 @@ import streamlit as st
 import pgstore  # PostgreSQL 'marketdata' tables
 
 TABLE = "eq_tov_cmp"
-SETTLE_MIN = 30   # running averages are unstable right after the open; zoom on the data after this
+SETTLE_MIN = 30   # the average-trade line is unstable right after the open; zoom on the data after this
 
-st.set_page_config(page_title="Turnover vs previous day", layout="wide")
+st.set_page_config(page_title="Turnover vs yesterday's full day", layout="wide")
 try:  # refresh every 60 seconds when the add-on is installed
     from streamlit_autorefresh import st_autorefresh
     st_autorefresh(interval=60000, limit=None, key="refresh")
@@ -33,61 +35,39 @@ def load_data(day, instrument):
                       d=day, i=instrument)
     df.columns = [c.lower() for c in df.columns]     # pgstore renames some columns to its own spellings
     df["DateTime"] = pd.to_datetime(df["date"] + " " + df["time"], format="%Y-%m-%d %H:%M", errors="coerce")
-    df["trades_cr"] = df["trades"] / 1e7
-    df["prev_trades_same_cr"] = df["prev_trades_same"] / 1e7
-    df["prev_trades_eod_cr"] = df["prev_trades_eod"] / 1e7
     return df
 
 
-# -----------------------------
-# Chart helper
-# -----------------------------
-def line_chart(df, series, title, ref=None, ref_label=None, zoom=False, settle=False, height=260):
-    """series: {legend label: column}. ref: optional constant drawn as a dashed rule.
-    zoom: y-axis fits the data instead of starting at 0. settle: fit to the data after SETTLE_MIN."""
-    cols = {label: col for label, col in series.items() if col in df.columns and df[col].notna().any()}
-    if not cols:
+def pct_chart(df, col, title, zoom=False, height=280):
+    """One line: the snapshot as % of yesterday's full day, with a dashed 100% line (= yesterday's total)."""
+    d = df[["DateTime", col]].dropna().rename(columns={col: "value"})
+    if d.empty:
         st.caption(f"{title}: no data for this selection.")
         return
-    long = df.melt(id_vars="DateTime", value_vars=list(cols.values()), var_name="col", value_name="value").dropna()
-    long["Series"] = long["col"].map({c: label for label, c in cols.items()})
-
     scale = alt.Scale()
-    if zoom:
-        base = long
-        if settle:
-            cutoff = long["DateTime"].min() + pd.Timedelta(minutes=SETTLE_MIN)
-            late = long[long["DateTime"] >= cutoff]
-            base = late if len(late) >= 5 else long
-        lo, hi = float(base["value"].min()), float(base["value"].max())
-        if ref is not None and not settle:
-            lo, hi = min(lo, ref), max(hi, ref)
-        pad = (hi - lo) * 0.10 or abs(hi) * 0.001
+    if zoom:   # fit the axis to the data after the first SETTLE_MIN minutes and clip the opening spike
+        late = d[d["DateTime"] >= d["DateTime"].min() + pd.Timedelta(minutes=SETTLE_MIN)]
+        base = late if len(late) >= 5 else d
+        lo, hi = float(min(base["value"].min(), 100)), float(max(base["value"].max(), 100))
+        pad = (hi - lo) * 0.10 or 1
         scale = alt.Scale(domain=[lo - pad, hi + pad], zero=False, nice=False)
-
-    chart = (alt.Chart(long)
-             .mark_line(clip=True)
-             .encode(x=alt.X("DateTime:T", title=None, axis=alt.Axis(format="%H:%M")),
-                     y=alt.Y("value:Q", title=None, scale=scale),
-                     color=alt.Color("Series:N", title=None, legend=alt.Legend(orient="top")),
-                     tooltip=[alt.Tooltip("Series:N"), alt.Tooltip("value:Q", format=",.2f"),
-                              alt.Tooltip("DateTime:T", title="Time", format="%H:%M")]))
-    layers = [chart]
-    if ref is not None:
-        rule = alt.Chart(pd.DataFrame({"y": [ref]})).mark_rule(strokeDash=[6, 4], color="gray").encode(y="y:Q")
-        layers.append(rule)
-        if ref_label:
-            text = alt.Chart(pd.DataFrame({"y": [ref], "t": [ref_label]})).mark_text(
-                align="left", dx=4, dy=-6, color="gray").encode(y="y:Q", text="t:N")
-            layers.append(text)
+    line = (alt.Chart(d).mark_line(clip=True, point=alt.OverlayMarkDef(size=14))
+            .encode(x=alt.X("DateTime:T", title=None, axis=alt.Axis(format="%H:%M")),
+                    y=alt.Y("value:Q", title="% of yesterday's full day", scale=scale),
+                    tooltip=[alt.Tooltip("DateTime:T", title="Time", format="%H:%M"),
+                             alt.Tooltip("value:Q", title="% of yesterday", format=".2f")]))
+    rule = alt.Chart(pd.DataFrame({"y": [100]})).mark_rule(strokeDash=[6, 4], color="gray").encode(y="y:Q")
+    label = alt.Chart(pd.DataFrame({"y": [100], "t": ["yesterday's full day = 100%"]})).mark_text(
+        align="left", dx=4, dy=-6, color="gray").encode(y="y:Q", text="t:N")
     st.markdown(f"#### {title}")
-    st.altair_chart(alt.layer(*layers).properties(height=height).interactive(), use_container_width=True)
+    st.altair_chart(alt.layer(line, rule, label).properties(height=height).interactive(),
+                    use_container_width=True)
 
 
 # -----------------------------
 # Sidebar
 # -----------------------------
-st.title("📊 Turnover vs previous trading day")
+st.title("📊 Turnover vs yesterday's full day")
 try:
     dates, instruments = load_options()
 except Exception:
@@ -116,47 +96,39 @@ if df.empty:
 
 prev = df["prev_date"].iloc[-1]
 last = df.iloc[-1]
-st.caption(f"{instrument} · {day} vs {prev} · latest snapshot {last['time']} "
+st.caption(f"{instrument} · {day} · compared with the full day of {prev} · latest snapshot {last['time']} "
            f"(market time {str(last['mkttimestamp'])[-8:]}) · {len(df)} snapshots shown")
 
 # -----------------------------
-# Headline numbers
+# Headline numbers: latest snapshot as % of yesterday's full day
 # -----------------------------
-def delta(v):
-    return None if pd.isna(v) else f"{v - 100:+.1f}% vs {prev} same time"
-
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Value, % of previous full day", f"{last['value_pct_eod']:.1f}%", delta(last["value_pct_same"]))
-c2.metric("Volume, % of previous full day", f"{last['volume_pct_eod']:.1f}%", delta(last["volume_pct_same"]))
-c3.metric("Trades, % of previous full day", f"{last['trades_pct_eod']:.1f}%", delta(last["trades_pct_same"]))
-c4.metric("Average trade (₹)", f"{last['avgtrade']:,.0f}", delta(last["avgtrade_pct_same"]))
-st.caption("The delta under each number compares with the previous day at the same clock time. "
-           "Today's totals are partial until the close.")
+c1.metric("Value", f"{last['value_pct_eod']:.1f}%", f"₹{last['value_lac'] / 100:,.0f} cr so far", delta_color="off")
+c2.metric("Volume", f"{last['volume_pct_eod']:.1f}%", f"{last['volume_lac'] / 100:,.1f} cr shares so far", delta_color="off")
+c3.metric("Trades", f"{last['trades_pct_eod']:.1f}%", f"{last['trades'] / 1e7:,.2f} cr so far", delta_color="off")
+c4.metric("Average trade", f"{last['avgtrade_pct_eod']:.1f}%", f"₹{last['avgtrade']:,.0f}", delta_color="off")
+st.caption(f"{prev} full day: value ₹{last['prev_value_eod'] / 100:,.0f} cr · "
+           f"volume {last['prev_volume_eod'] / 100:,.1f} cr shares · "
+           f"trades {last['prev_trades_eod'] / 1e7:,.2f} cr · average trade ₹{last['prev_avgtrade_eod']:,.0f}. "
+           "Today's figures are partial until the close.")
 
 # -----------------------------
-# Charts
+# Charts: each snapshot as % of yesterday's end-of-day value
 # -----------------------------
-line_chart(df, {"Value": "value_pct_eod", "Volume": "volume_pct_eod", "Trades": "trades_pct_eod"},
-           f"Today as % of {prev} full-day total")
-
-line_chart(df, {"Value": "value_pct_same", "Volume": "volume_pct_same", "Trades": "trades_pct_same"},
-           f"Today vs {prev} at the same clock time (100% = same pace)",
-           ref=100, ref_label="same pace", zoom=True)
-
-prev_avg = df["prev_avgtrade_eod"].dropna()
-line_chart(df, {"Today": "avgtrade", f"{prev} same time": "prev_avgtrade_same"},
-           "Average trade size (₹)",
-           ref=float(prev_avg.iloc[-1]) if len(prev_avg) else None, ref_label=f"{prev} full day",
-           zoom=True, settle=True)
-
-prev_trd = df["prev_trades_eod_cr"].dropna()
-line_chart(df, {"Today": "trades_cr", f"{prev} same time": "prev_trades_same_cr"},
-           "Number of trades (crore, cumulative)",
-           ref=float(prev_trd.iloc[-1]) if len(prev_trd) else None, ref_label=f"{prev} full day")
+left, right = st.columns(2)
+with left:
+    pct_chart(df, "value_pct_eod", "Value (₹) as % of yesterday's full day")
+    pct_chart(df, "trades_pct_eod", "Number of trades as % of yesterday's full day")
+with right:
+    pct_chart(df, "volume_pct_eod", "Volume (shares) as % of yesterday's full day")
+    pct_chart(df, "avgtrade_pct_eod", "Average trade size as % of yesterday's full-day average", zoom=True)
 
 # -----------------------------
 # Data
 # -----------------------------
 with st.expander("Data table"):
-    st.dataframe(df.drop(columns=["DateTime", "trades_cr", "prev_trades_same_cr", "prev_trades_eod_cr"],
-                         errors="ignore").sort_values("time", ascending=False), use_container_width=True)
+    cols = ["time", "value_lac", "prev_value_eod", "value_pct_eod", "volume_lac", "prev_volume_eod",
+            "volume_pct_eod", "trades", "prev_trades_eod", "trades_pct_eod", "avgtrade", "prev_avgtrade_eod",
+            "avgtrade_pct_eod"]
+    st.dataframe(df[[c for c in cols if c in df.columns]].sort_values("time", ascending=False),
+                 use_container_width=True)
