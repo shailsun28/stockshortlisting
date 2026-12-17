@@ -101,7 +101,7 @@ def plot_charts(df, label, chart_specs):
             st.altair_chart(chart, width="stretch")
 
 # -----------------------------
-# Load Index Snapshots (written by allindices_adv.py)
+# Load Index Snapshots (written by sectorindices_livedata.py)
 # -----------------------------
 idx_all = load_sql('indices_adv',
                    f"SELECT * FROM indices_adv WHERE Date='{TODAY}' ORDER BY Time DESC")

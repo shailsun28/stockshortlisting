@@ -1,5 +1,6 @@
 # Minutely run script
-*/1 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/allindices_adv.py >> /tmp/allindices_adv.py.log 2>&1
+# retired: indices_adv is now written by sectorindices_livedata.py (fewer NSE calls)
+#*/1 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/allindices_adv.py >> /tmp/allindices_adv.py.log 2>&1
 */1 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/nb_funeq_permin.py >> /tmp/nb_funeq_permin.log 2>&1
 */1 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/indexmovers_livedata.py >> /tmp/indexmovers_livedata.log 2>&1
 */2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/allturnover.py >> /tmp/allturnover.log 2>&1
@@ -8,7 +9,7 @@
 */2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/bnfu_livedata.py >> /tmp/bnfu_livedata.log 2>&1
 */2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/fuop_spur.py >> /tmp/fuop_spur.log 2>&1
 */2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/niftyfu_livedata.py >> /tmp/niftyfu_livedata.log 2>&1
-*/5 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/sectorindices_livedata.py >> /tmp/sectorindices_livedata.log 2>&1
+1-59/2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:33" ] && /usr/bin/python3 /home/shail/stockshortlisting/sectorindices_livedata.py >> /tmp/sectorindices_livedata.log 2>&1
 # Turnover vs previous day (reads mintov_eq/tov_eq; runs 1 min after marketstats_min)
 1-59/2 9-15 * * 1-5 [ "$(date +\%H:\%M)" \> "09:14" -a "$(date +\%H:\%M)" \< "15:35" ] && /usr/bin/python3 /home/shail/stockshortlisting/eq_tov_cmp.py >> /tmp/eq_tov_cmp.log 2>&1
 # F&O turnover vs previous day (reads mintov_eq_drv/tov_eq_drv)

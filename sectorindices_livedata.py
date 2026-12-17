@@ -6,6 +6,10 @@ Uses   : data['data']['aduCount']  (advances / declines)
 Tables : table name = each word of the index name cut to 3 characters, joined by '_'
          e.g. NIFTY CONSUMER DURABLES -> nif_con_dur, NIFTY500 HEALTHCARE -> nif_500_hea
          Key = (symbol, date, time), so re-running in the same minute replaces the row.
+         Also writes table indices_adv (one row per index in ADV_LABELS, read by
+         indiceschg_dash_app.py and indices_change_dashboard.py). That table used to come
+         from allindices_adv.py, which made 2 more NSE calls per index every minute for the
+         same numbers; this script now fills it from the call it already makes.
 """
 import re
 import time
@@ -67,6 +71,28 @@ def table_name(index_name: str) -> str:
     return "_".join(w[:3].lower() for w in words)
 
 
+# indices_adv: dict1 key -> the 'index' label the dashboards already use
+ADV_TABLE = "indices_adv"
+ADV_LABELS = {
+    "Nifty": "Nifty 50",
+    "NIFTY AUTO": "Nifty Auto",
+    "NIFTY BANK": "Nifty Bank",
+    "NIFTY FMCG": "Nifty FMCG",
+    "NIFTY IT": "Nifty IT",
+    "NIFTY MEDIA": "Nifty Media",
+    "NIFTY METAL": "Nifty Metal",
+    "NIFTY PHARMA": "Nifty Pharma",
+    "NIFTY PSU BANK": "Nifty PSU Bank",
+    "NIFTY REALTY": "Nifty Realty",
+    "NIFTY HEALTHCARE INDEX": "Nifty Healthcare Index",
+    "NIFTY CONSUMER DURABLES": "Nifty Consumer Durables",
+    "NIFTY OIL & GAS": "Nifty Oil & Gas",
+    "NIFTY CHEMICALS": "Nifty Chemicals",
+    "NIFTY MIDSMALL IT & TELECOM": "Nifty Midsmall IT & Telecom",
+    "NIFTY CEMENT": "Nifty Cement",
+}
+assert set(ADV_LABELS) <= set(dict1)
+
 TABLES = {name: table_name(name) for name in dict1}
 assert len(set(TABLES.values())) == len(TABLES), "short table names collide"
 for _t in TABLES.values():
@@ -101,23 +127,56 @@ def fetch_index(session, api_symbol: str, starttime: datetime):
     row = dict(first)
     row['advances'] = adu.get('advances')
     row['declines'] = adu.get('declines')
+    row['unchange'] = adu.get('unchange')
     df = pd.DataFrame([row]).reindex(columns=COLUMNS)
     df['Date'] = starttime.strftime('%Y-%m-%d')
     df['Time'] = starttime.strftime('%H:%M')
-    return df
+    return df, row
+
+
+def adv_row(label: str, row: dict, starttime: datetime):
+    """The indices_adv row for one index, in the units allindices_adv.py stored
+    (value in crore, volume in lakh), or None if NSE's timestamp is not today."""
+    ts = pd.to_datetime(row.get('lastUpdateTime'), errors='coerce')
+    if pd.isna(ts) or ts.date() != starttime.date():
+        return None  # before the open NSE still shows the previous session
+    num = lambda v: pd.to_numeric(v, errors='coerce')
+    count = lambda k: 0 if pd.isna(num(row.get(k))) else int(num(row.get(k)))
+    adv, dec, unch = (count(k) for k in ('advances', 'declines', 'unchange'))
+    return {
+        "index": label,
+        "Date": ts.strftime('%Y-%m-%d'),
+        "Time": ts.strftime('%H:%M'),
+        "runtime": starttime.strftime('%H:%M'),
+        "last": num(row.get('lastPrice')),
+        "percChange": num(row.get('pChange')),
+        "high": num(row.get('dayHigh')),
+        "low": num(row.get('dayLow')),
+        "previousClose": num(row.get('previousClose')),
+        "value": num(row.get('totalTradedValue')) / 1e7,
+        "volume": num(row.get('totalTradedVolume')) / 1e5,
+        "advance_symbol": adv,
+        "decline_symbol": dec,
+        "total_symbol": adv + dec + unch,
+    }
 
 
 if __name__ == "__main__":
     starttime = datetime.now()
     print("\n****************** Script run started at ...", starttime)
     session = make_session()
-    saved, failed = 0, []
+    saved, failed, adv_rows = 0, [], []
     try:
         for name, api_symbol in dict1.items():
-            df = fetch_index(session, api_symbol, starttime)
-            if df is None or df.empty:
+            got = fetch_index(session, api_symbol, starttime)
+            if got is None or got[0].empty:
                 failed.append(name)
                 continue
+            df, raw = got
+            if name in ADV_LABELS:
+                r = adv_row(ADV_LABELS[name], raw, starttime)
+                if r:
+                    adv_rows.append(r)
             pgstore.save(df, TABLES[name])
             saved += 1
             row = df.iloc[0]
@@ -126,6 +185,11 @@ if __name__ == "__main__":
             time.sleep(0.3)  # be gentle with NSE
     finally:
         session.close()
+
+    if adv_rows:
+        print(f"Saved {pgstore.save(pd.DataFrame(adv_rows), ADV_TABLE)} rows to {ADV_TABLE}")
+    else:
+        print(f"Nothing saved to {ADV_TABLE} (no rows dated today)")
 
     print(f"Saved {saved} of {len(dict1)} indices. Failed: {failed if failed else 'none'}")
     print(f"The time taken to complete the task is {datetime.now() - starttime}")

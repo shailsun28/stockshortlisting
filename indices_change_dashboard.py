@@ -204,7 +204,7 @@ def plot_adv_dec_last_n_days(df, label, fmt="%H:%M:%S", n=1):
 num_days = st.sidebar.slider("Number of days to show", min_value=1, max_value=90, value=1)
 
 # -----------------------------
-# Load Index Snapshots (written by allindices_adv.py)
+# Load Index Snapshots (written by sectorindices_livedata.py)
 # -----------------------------
 
 idx_all = parse_time(
@@ -278,7 +278,7 @@ if st.button("🔄 Refresh now"):
 #selected_index = st.sidebar.selectbox("Select an Index:", list(index_dataframes.keys()))
 index_names = list(index_dataframes)
 if not index_names:
-    st.info("No index data yet. Check that allindices_adv.py is running.")
+    st.info("No index data yet. Check that sectorindices_livedata.py is running.")
     st.stop()
 default_idx = index_names.index("Nifty Bank") if "Nifty Bank" in index_names else 0
 selected_index = st.sidebar.selectbox("Select an Index:", index_names, index=default_idx)
