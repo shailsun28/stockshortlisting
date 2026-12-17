@@ -246,6 +246,7 @@ def shareholding(s, url):
         vals = [q[x].get("Holding") for x in qtrs]
         latest, prev, first = vals[-1], vals[-2] if len(vals) > 1 else None, vals[0]
         out[f"{holder}%"] = latest
+        out[f"{holder}_qoq"] = round(latest - prev, 2) if prev is not None else None   # change vs last quarter
         chg = lambda a: f"{latest - a:+.2f}" if a is not None else "n/a"
         parts.append(f"{holder} {latest}% (qoq {chg(prev)}, {len(vals) - 1}q {chg(first)})")
         if holder == "Promoter":
