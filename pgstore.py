@@ -44,6 +44,7 @@ KEYS = {
     "futuresindex": ["stock", "date", "time"],
     "nbfu_live": ["contract", "date", "time"],
     "niftyfu_live": ["contract", "date", "time"],
+    "totalmkt_live": ["symbol", "date", "time"],
 }
 
 # Original column spelling (PostgreSQL stores most of them in lowercase)

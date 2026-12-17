@@ -90,7 +90,8 @@ def fetch_stock_data(stock: str):
                     eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('dayHigh', None),
                     eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('change', None),
                     eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('pChange', None),
-                    eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('previousClose', None),
+                    # Ltp_eq must be the live last traded price (was previousClose, which stays constant all day)
+                    eqjson.get('equityResponse', [{}])[0].get('tradeInfo', {}).get('lastPrice', None),
                     eqjson.get('equityResponse', [{}])[0].get('metaData', {}).get('averagePrice', None),
                     fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('last', None),
                     fustkjson.get('derivateResponse', [{}])[0].get('metaData', {}).get('change', None),

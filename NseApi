@@ -17,6 +17,8 @@ https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getFinanc
 ## Stock event Calendar.
 https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getCorpEventCalender&symbol=INFY&noOfRecords=3&marketApiType=equities
 
+## all stock details.
+https://www.nseindia.in/api/NextApi/apiClient/GetQuoteApi?functionName=getSymbolData&marketType=N&series=EQ&symbol=MPHASIS
 
 
 __________________-
@@ -24,7 +26,7 @@ __________________-
 ## BN top 5
 https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getTopFiveStock&&flag=G&&index=NIFTY%20BANK
 
-##
+## Bank Nifty stock contribution data
 https://www.nseindia.in/api/NextApi/apiClient/indexTrackerApi?functionName=getContributionData&&index=NIFTY%20BANK&&noofrecords=0&&flag=1
 
 ##
