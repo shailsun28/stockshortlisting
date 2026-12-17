@@ -293,7 +293,7 @@ selected_stock = st.sidebar.selectbox(
     fno_stocks
 )
 
-tab1, tab2, tab3 = st.tabs(["FNO DlyRatio", "Fu & Eq BuySellData", "All Stocks Graphs"])
+tab1, tab2, tab3, tab4 = st.tabs(["FNO DlyRatio", "Fu & Eq BuySellData", "All Stocks Graphs", "Index Movers"])
 
 if selected_stock:
     stock_to_analyze = selected_stock
@@ -438,3 +438,101 @@ if selected_stock:
                             chart = bank_chart(all_df, col, f"{title} - {col}", scaled, clip_extremes)
                             if chart is not None:
                                 st.altair_chart(chart, use_container_width=True)
+
+
+# --- Tab 4: Index Movers (independent of the selected stock) ---
+@st.cache_data(ttl=55)
+def load_index_movers(index: str, day: str) -> pd.DataFrame:
+    """One day of index_movers (written every minute by indexmovers_livedata.py) for one index."""
+    df = pgstore.read("index_movers",
+                      "SELECT * FROM index_movers WHERE indexname = :index AND date = :day ORDER BY time",
+                      index=index, day=day)
+    df.columns = [c.lower() for c in df.columns]   # pgstore renames unknown tables' columns
+    if not df.empty:
+        df["datetime"] = pd.to_datetime(df["date"] + " " + df["time"], errors="coerce")
+    return df
+
+
+with tab4:
+    st.subheader("Index Movers - index points each stock adds or takes away")
+    meta = pgstore.read("index_movers", "SELECT DISTINCT indexname, date FROM index_movers ORDER BY date DESC")
+    meta.columns = [c.lower() for c in meta.columns]
+    if meta.empty:
+        st.info("No index_movers data yet: indexmovers_livedata.py fills it every minute during market hours.")
+    else:
+        c1, c2, c3 = st.columns([2, 2, 3])
+        indices = sorted(meta["indexname"].unique(), key=lambda x: (x != "NIFTY BANK", x))
+        im_index = c1.selectbox("Index", indices, key="im_index")
+        im_dates = meta.loc[meta["indexname"] == im_index, "date"].sort_values(ascending=False).tolist()
+        im_day = c2.selectbox("Date", im_dates, key="im_day")
+        mv = load_index_movers(im_index, im_day)
+        n_stocks = mv["symbol"].nunique() if not mv.empty else 0
+        top_n = c3.slider("Stocks in the through-the-day chart (largest movers)", 3, max(3, n_stocks),
+                          min(8, max(3, n_stocks)), key="im_topn")
+
+        if mv.empty:
+            st.warning("No rows for this index and date.")
+        else:
+            latest_time = mv["time"].max()
+            last = mv[mv["time"] == latest_time].sort_values("changepoints", ascending=False)
+            net = last["changepoints"].sum()
+            up, down = last[last["changepoints"] > 0], last[last["changepoints"] < 0]
+
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric(f"Net points at {latest_time}", f"{net:+.2f}")
+            m2.metric("Pulling up / dragging down", f"{len(up)} / {len(down)}",
+                      f"{up['changepoints'].sum():+.1f} / {down['changepoints'].sum():+.1f} pts", delta_color="off")
+            m3.metric("Biggest up", f"{last.iloc[0]['symbol']}", f"{last.iloc[0]['changepoints']:+.2f} pts")
+            m4.metric("Biggest down", f"{last.iloc[-1]['symbol']}", f"{last.iloc[-1]['changepoints']:+.2f} pts")
+
+            # 1) latest snapshot: one bar per stock
+            last = last.assign(side=np.where(last["changepoints"] >= 0, "Up", "Down"))
+            bars = (alt.Chart(last, title=f"{im_index} contributions at {latest_time}")
+                    .mark_bar()
+                    .encode(y=alt.Y("symbol:N", sort="-x", title=None),
+                            x=alt.X("changepoints:Q", title="Index points"),
+                            color=alt.Color("side:N", scale=alt.Scale(domain=["Up", "Down"], range=["#2e9d4f", "#d1403a"]),
+                                            legend=None),
+                            tooltip=["symbol", "security", alt.Tooltip("changepoints:Q", format="+.2f", title="points"),
+                                     alt.Tooltip("changeper:Q", format="+.2f", title="% change"), "ltp", "prevclose"])
+                    .properties(height=max(250, 18 * len(last))))
+            st.altair_chart(bars, use_container_width=True)
+
+            # 2) through the day: largest movers (by latest |points|) + the net of all stocks
+            leaders = last.reindex(last["changepoints"].abs().sort_values(ascending=False).index)["symbol"].head(top_n)
+            lines_df = mv[mv["symbol"].isin(leaders)]
+            net_df = mv.groupby("datetime", as_index=False)["changepoints"].sum().assign(symbol="NET (all stocks)")
+            base = alt.Chart(lines_df).mark_line().encode(
+                x=alt.X("datetime:T", title=None, axis=alt.Axis(format="%H:%M")),
+                y=alt.Y("changepoints:Q", title="Index points"),
+                color=alt.Color("symbol:N", sort=list(leaders), legend=alt.Legend(title="Stock")),
+                tooltip=["symbol", "time", alt.Tooltip("changepoints:Q", format="+.2f", title="points"),
+                         alt.Tooltip("changeper:Q", format="+.2f", title="% change")])
+            net_line = alt.Chart(net_df).mark_line(color="black", strokeWidth=3, strokeDash=[6, 3]).encode(
+                x="datetime:T", y="changepoints:Q",
+                tooltip=[alt.Tooltip("datetime:T", format="%H:%M", title="time"),
+                         alt.Tooltip("changepoints:Q", format="+.2f", title="net points")])
+            zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="grey").encode(y="y:Q")
+            st.altair_chart((zero + base + net_line).properties(
+                title=f"Top {top_n} movers through the day (dashed black = net of all stocks)", height=380)
+                .interactive(), use_container_width=True)
+
+            # 3) points pulling up vs dragging down each minute
+            mv = mv.assign(side=np.where(mv["changepoints"] >= 0, "Pulling up", "Dragging down"))
+            push = mv.groupby(["datetime", "side"], as_index=False)["changepoints"].sum()
+            area = (alt.Chart(push, title="Total points pulling up vs dragging down")
+                    .mark_area(opacity=0.6)
+                    .encode(x=alt.X("datetime:T", title=None, axis=alt.Axis(format="%H:%M")),
+                            y=alt.Y("changepoints:Q", title="Index points", stack=None),
+                            color=alt.Color("side:N", scale=alt.Scale(domain=["Pulling up", "Dragging down"],
+                                                                      range=["#2e9d4f", "#d1403a"]),
+                                            legend=alt.Legend(title=None)),
+                            tooltip=[alt.Tooltip("datetime:T", format="%H:%M", title="time"), "side",
+                                     alt.Tooltip("changepoints:Q", format="+.2f", title="points")])
+                    .properties(height=260))
+            st.altair_chart(area, use_container_width=True)
+
+            # 4) latest table
+            st.dataframe(last[["symbol", "security", "changepoints", "changeper", "ltp", "prevclose"]]
+                         .rename(columns={"changepoints": "points", "changeper": "% change"}),
+                         use_container_width=True, hide_index=True)
