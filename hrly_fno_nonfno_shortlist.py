@@ -39,10 +39,10 @@ def avg_back(s, n):
 
 SMA_PERIODS = [5, 10, 15, 20, 30, 50, 100, 200]
 # Columns saved to the hourly CSV
-CSV_COLUMNS = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval',
-               'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
-               'RsDt', 'RsDays', 'capTime',
-               'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct']
+CSV_COLUMNS = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'LTP','VWAP',  'High', 'RsDt', 'RsDays', 
+               'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct', 'cur_dly', 'Tval',
+               'Tvol', 'Low', 'prchg', 'Val1d', 'Vol1d','capTime']
+               
 TOP_N = 10  # only the top shortlisted stocks (highest dly_RTO) are kept per index
 
 def sma_closes(symbols):
@@ -266,7 +266,7 @@ nonfno_df.reset_index(drop=True, inplace=True)
 print("****************** Task Completed! *********************")
 for idx, df in results.items():
     print(f"Total shortlisted stock for Index {idx}: {df.shape[0]} for compare value {comparevalue}")
-    #print (df.head(10))
+    print (df.head(10))
 
 print("\2\n"+" ******************  Task Completed! ********************* ")
 endtime = datetime.now()

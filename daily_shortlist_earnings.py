@@ -26,7 +26,7 @@ from get_earning_date import fetch_stock_data  # noqa: E402
 starttime = datetime.now()
 print("Please wait script started at ", starttime)
 today = date.today()
-#today = date.today() - timedelta(3)   # previous day, same as daily_shortlist.py
+#today = date.today() - timedelta(1)   # previous day, same as daily_shortlist.py
 getdate = today.strftime("%Y-%b-%d")
 
 indiceslist = ['fno', 'allmarket_nonfno']
@@ -174,6 +174,9 @@ for indices in indiceslist:
     os.makedirs(os.path.dirname(shortlisted), exist_ok=True)
     #out_dir = os.path.join(os.path.expanduser("~"), "shortlist", "daily")
     #short_df.to_csv(out_dir, index=False)
+    reordercol = ['Stock', 'Date', 'dly_RTO', 'prchg%', 'HIGH', 'LTP', 'VWAP', 'VwapDiffP','RsDt', 'RsDays',
+       'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct','DayLoNrP', 'DayHiNrP', 'Vol','Tval']      
+    short_df = short_df[reordercol]
     short_df.to_csv(shortlisted, index=False)
     print(short_df.head(10))
     print(f"Shortlist saved to {shortlisted}")
