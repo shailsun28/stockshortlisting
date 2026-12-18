@@ -41,7 +41,7 @@ SMA_PERIODS = [5, 10, 15, 20, 30, 50, 100, 200]
 # Columns saved to the hourly CSV
 CSV_COLUMNS = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'LTP','VWAP',  'High', 'RsDt', 'RsDays', 
                'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct', 'cur_dly', 'Tval',
-               'Tvol', 'Low', 'prchg', 'Val1d', 'Vol1d','capTime']
+               'Tvol','DlyAvg_10', 'Low', 'prchg', 'Val1d', 'Vol1d','capTime']
                
 TOP_N = 10  # only the top shortlisted stocks (highest dly_RTO) are kept per index
 
