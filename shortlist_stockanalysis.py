@@ -238,11 +238,14 @@ if hasattr(shortlist_module, "nonfno_df"):
     nonfno_df = shortlist_module.nonfno_df
 
 # Columns shown for the hourly shortlists
-newcol = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval',
-          'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
-          'RsDt', 'RsDays', 'capTime',
-          'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol',
-          'NrVol_pct']
+#newcol = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'High', 'cur_dly', 'Tval',
+#          'Tvol', 'LTP', 'Low', 'VWAP', 'prchg', 'Val1d', 'Vol1d', 'DlyAvg_10',
+#          'RsDt', 'RsDays', 'capTime',
+#          'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol',
+#          'NrVol_pct']
+newcol = ['Stock', 'dly_RTO', 'prchg%', 'qty_rto', 'LTP','VWAP',  'High', 'RsDt', 'RsDays', 
+               'NrSMA', 'NrSMA_pct', 'NrVal', 'NrVal_pct', 'NrVol', 'NrVol_pct', 'cur_dly', 'Tval',
+               'Tvol','DlyAvg_10', 'Low', 'prchg', 'Val1d', 'Vol1d','capTime']
 if not fno_df.empty:
     fno_df = fno_df[newcol]
 if not nonfno_df.empty:
