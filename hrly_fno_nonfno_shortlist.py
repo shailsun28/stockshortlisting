@@ -243,7 +243,7 @@ for indices in indiceslist:
     ])
     dlydf_out = dlydf.sort_values(by='dly_RTO', ascending=False)
     dlydf_out = add_near_columns(dlydf_out)
-
+    dlydf_out = dlydf_out[CSV_COLUMNS]
     # Store in dictionary with index name as key
     results[indices] = dlydf_out
 
